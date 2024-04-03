@@ -1,64 +1,25 @@
 import { useSession, signIn, signOut } from 'next-auth/react';
 import { useState } from 'react';
-import { LoadingDots } from '@/components/icons';
 import Image from 'next/image';
-import { MenuIcon } from '@heroicons/react/outline';
-import Link from 'next/link';
+import Logo from '../icons/logo';
 
-export default function Navbar({
-  setSidebarOpen
-}: {
-  setSidebarOpen: (open: boolean) => void;
-}) {
+export default function Navbar() {
   const { data: session, status } = useSession();
   const [loading, setLoading] = useState(false);
 
   return (
-    <nav
-      className="absolute right-0 w-full flex items-center justify-between md:justify-end px-4 h-16"
-      aria-label="Navbar"
-    >
-      <button
-        type="button"
-        className="inline-flex md:hidden items-center justify-center rounded-md text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-0"
-        onClick={() => setSidebarOpen(true)}
-      >
-        <span className="sr-only">Open sidebar</span>
-        <MenuIcon className="h-6 w-6" aria-hidden="true" />
-      </button>
-      {status !== 'loading' &&
-        (session?.user ? (
-          <Link href={`/${session.username}`}>
-            <a className="w-8 h-8 rounded-full overflow-hidden">
-              <Image
-                src={
-                  session.user.image ||
-                  `https://avatar.tobi.sh/${session.user.name}`
-                }
-                alt={session.user.name || 'User'}
-                width={300}
-                height={300}
-                placeholder="blur"
-                blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQYV2PYsGHDfwAHNAMQumvbogAAAABJRU5ErkJggg=="
-              />
-            </a>
-          </Link>
-        ) : (
-          <button
-            disabled={loading}
-            onClick={() => {
-              setLoading(true);
-              signIn('github', { callbackUrl: `/profile` });
-            }}
-            className={`${
-              loading
-                ? 'bg-gray-200 border-gray-300'
-                : 'bg-black hover:bg-white border-black'
-            } w-36 h-8 py-1 text-white hover:text-black border rounded-md text-sm transition-all`}
-          >
-            {loading ? <LoadingDots color="gray" /> : 'Log in with GitHub'}
-          </button>
-        ))}
-    </nav>
+    <div className="flex gap-5 justify-between px-7 py-3.5 w-full font-bold bg-black max-md:flex-wrap max-md:px-5 max-md:max-w-full">
+      <div className="flex gap-5 text-3xl text-fuchsia-600 whitespace-nowrap">
+        <Logo />
+        <div className="flex-auto my-auto">Writum.AI</div>
+      </div>
+      <div className="flex gap-5 items-center my-auto text-xl text-center text-fuchsia-500 max-md:flex-wrap max-md:max-w-full">
+        <div className="grow self-stretch my-auto">Jak to działa</div>
+        <div className="self-stretch my-auto">Kontakt</div>
+        <button className="justify-center self-stretch px-10 py-3 text-black bg-fuchsia-500 rounded-[30px] max-md:px-5">
+          Zaloguj się
+        </button>
+      </div>
+    </div>
   );
 }
