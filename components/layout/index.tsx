@@ -1,7 +1,6 @@
-import { useState, ReactNode } from 'react';
-import Navbar from './navbar';
+import { ReactNode } from 'react';
 import { ResultProps } from '@/lib/api/user';
-import Meta, { MetaProps } from '@/components/layout/meta';
+import { MetaProps } from '@/components/layout/meta';
 import { useRouter } from 'next/router';
 import { LoadingDots } from '@/components/icons';
 import ClusterProvisioning from '@/components/layout/cluster-provisioning';
@@ -33,9 +32,9 @@ export default function Layout({
   }
 
   return (
-    <div className={router?.asPath === "/" ? "h-screen w-full mx-auto h-screen flex overflow-hidden bg-black" : "h-full w-full mx-auto h-screen flex overflow-hidden bg-black"}>
-      <div className="flex flex-col min-w-0 flex-1 overflow-hidden">
-        <div className="flex-1 relative z-0 flex overflow-hidden">
+    <div className={router?.asPath === "/" ? "w-full mx-auto h-screen flex overflow-hidden bg-black" : "h-full w-full mx-auto flex overflow-hidden bg-black"}>
+      <div className="flex flex-col min-w-0 flex-1">
+        <div className="flex-1 relative z-0 flex">
           <main className="flex-1 relative z-0 focus:outline-none xl:order-last flex justify-center">
             {children}
           </main>

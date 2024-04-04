@@ -8,7 +8,7 @@ const Panel = () => {
       name: 'Podaj nazwę projektu reali...',
       description:
         'Projekt realizuje misję zrównoważonego rozwoju dla firm działających na....'
-    },
+    }
   ];
 
   const instructions = [
@@ -18,11 +18,11 @@ const Panel = () => {
       addedBy: 'User1234',
       imageUrl:
         'https://cdn.builder.io/api/v1/image/assets/TEMP/351107be4e145c83084cd4fe0c1b8340012366f7d4524592679037b7056217cb?apiKey=964985196df6459492ace022ab7dffbe&'
-    },
+    }
   ];
 
   return (
-    <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 max-w-[282px]">
+    <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 md:max-w-[282px] max-w-full">
       <header className="flex gap-5 justify-between">
         <img
           src="https://cdn.builder.io/api/v1/image/assets/TEMP/b0e90b42700866a8b979d1c98f9d20e0be3ce57dbd5575ec32f78ca3dd6426ee?apiKey=964985196df6459492ace022ab7dffbe&"
@@ -92,6 +92,6 @@ const Panel = () => {
       </button>
     </div>
   );
-}
+};
 
 export default Panel;
