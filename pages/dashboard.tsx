@@ -91,9 +91,9 @@ function Dashboard() {
             </div>
 
             <div className="flex gap-2 px-5 h-20 py-4">
-              {images.map((image, index) => (
-                <img key={index} src={image.src} alt={image.alt} />
-              ))}
+              <Button><SettingsIcon width={32} height={32} /></Button>
+              <SettingsIcon width={32} height={32} />
+              <SettingsIcon width={32} height={32} />
             </div>
           </div>
           <h2 className="text-base text-neutral-600 my-5">Przykłady</h2>

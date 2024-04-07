@@ -1,10 +1,10 @@
-export default function SettingsIcon({ className }: { className?: string }) {
+export default function SettingsIcon({ width, height }: { width?: number, height?: number }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width="32"
-      height="15"
-      viewBox="0 0 1 15"
+      width={width ?? "15"}
+      height={height ?? "15"}
+      viewBox="0 0 15 15"
       fill="none"
     >
       <path
