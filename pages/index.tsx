@@ -11,9 +11,11 @@ import Image from 'next/image';
 import MainImage from './../public/assets/image 270.png';
 import Navbar from '@/components/layout/navbar';
 import { useRouter } from 'next/router';
+import { signIn, useSession } from 'next-auth/react';
 
 export default function Home({ user }: { user: UserProps }) {
   const router = useRouter();
+  const { data: session, status } = useSession();
   return (
     <div className="self-center w-full max-w-[1323px] max-md:max-w-full">
       <Navbar />
@@ -28,7 +30,14 @@ export default function Home({ user }: { user: UserProps }) {
               <span className="text-fuchsia-500">wyciągnięcie ręki.</span>
             </div>
             <div className="flex gap-5 mt-28 text-2xl text-center max-md:flex-wrap max-md:mt-10">
-              <button onClick={() => router.push('/dashboard')} className="grow justify-center px-12 py-4 text-white whitespace-nowrap bg-fuchsia-900 rounded-[30px] w-fit max-md:px-5">
+              <button
+                onClick={() =>
+                  status === 'authenticated'
+                    ? router?.push('/dashboard')
+                    : signIn('google', { callbackUrl: '/dashboard' })
+                }
+                className="grow justify-center px-12 py-4 text-white whitespace-nowrap bg-fuchsia-900 rounded-[30px] w-fit max-md:px-5"
+              >
                 Zaczynamy
               </button>
               <div className="grow justify-center px-7 py-4 text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-[30px] w-fit max-md:px-5">

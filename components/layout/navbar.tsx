@@ -1,6 +1,5 @@
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signIn } from 'next-auth/react';
 import { useState } from 'react';
-import Image from 'next/image';
 import Logo from '../icons/logo';
 
 export default function Navbar() {
@@ -16,8 +15,8 @@ export default function Navbar() {
       <div className="flex gap-5 items-center my-auto text-xl text-center text-fuchsia-500 max-md:flex-wrap max-md:max-w-full">
         <div className="grow self-stretch my-auto">Jak to działa</div>
         <div className="self-stretch my-auto">Kontakt</div>
-        <button className="justify-center self-stretch px-10 py-3 text-black bg-fuchsia-500 rounded-[30px] max-md:px-5">
-          Zaloguj się
+        <button className="justify-center self-stretch px-10 py-3 text-black bg-fuchsia-500 rounded-[30px] max-md:px-5" onClick={() => signIn('google', {callbackUrl: "/dashboard"})}>
+          {session ? session?.user?.name : "Zaloguj się"}
         </button>
       </div>
     </div>

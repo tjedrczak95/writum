@@ -1,12 +1,16 @@
 import FileCard from '@/components/layout/fileCard';
 import HistoryCard from '@/components/layout/historyCard';
+import { signOut } from 'next-auth/react';
 import * as React from 'react';
+import Logo from '../icons/logo';
+import { useRouter } from 'next/router';
 
 const Panel = () => {
+  const router = useRouter();
   const projects = [
     {
       name: 'Podaj nazwę projektu reali...',
-      description:
+      message:
         'Projekt realizuje misję zrównoważonego rozwoju dla firm działających na....'
     }
   ];
@@ -23,12 +27,11 @@ const Panel = () => {
 
   return (
     <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 md:max-w-[282px] max-w-full">
-      <header className="flex gap-5 justify-between">
-        <img
-          src="https://cdn.builder.io/api/v1/image/assets/TEMP/b0e90b42700866a8b979d1c98f9d20e0be3ce57dbd5575ec32f78ca3dd6426ee?apiKey=964985196df6459492ace022ab7dffbe&"
-          alt=""
-          className="shrink-0 aspect-square w-[65px]"
-        />
+      <header
+        className="flex gap-5 justify-between"
+        onClick={() => router?.push('/')}
+      >
+        <Logo />
         <div className="flex flex-col my-auto">
           <h1 className="text-3xl text-fuchsia-600">Writum.AI</h1>
           <div className="self-end mt-2.5 text-base text-right text-white">
@@ -88,7 +91,9 @@ const Panel = () => {
           alt=""
           className="shrink-0 aspect-square w-[19px]"
         />
-        <span className="my-auto">Wyloguj</span>
+        <span onClick={() => signOut({ callbackUrl: '/' })} className="my-auto">
+          Wyloguj
+        </span>
       </button>
     </div>
   );

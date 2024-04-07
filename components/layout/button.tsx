@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { twMerge } from 'tailwind-merge';
 
 interface ButtonProps {
   children: React.ReactNode;
@@ -9,7 +10,9 @@ interface ButtonProps {
 const Button = ({ children, className = '' }: ButtonProps) => {
   return (
     <button
-      className={`justify-center px-9 h-11 text-base font-bold text-center text-white whitespace-nowrap bg-fuchsia-800 rounded-2xl ${className}`}
+      className={twMerge(
+        `justify-center px-9 h-11 text-base font-bold text-center text-white whitespace-nowrap rounded-2xl ${className}`
+      )}
       onClick={() => onclick}
     >
       {children}

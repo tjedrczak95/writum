@@ -2,6 +2,14 @@ import ExampleItem from '@/components/exampleItem';
 import SettingsIcon from '@/components/icons/settings';
 import Button from '@/components/layout/button';
 import Panel from '@/components/layout/panel';
+import RoundButton from '@/components/layout/roundButton';
+import {
+  CogIcon,
+  CurrencyDollarIcon,
+  PaperAirplaneIcon,
+  TrashIcon,
+  UserIcon
+} from '@heroicons/react/solid';
 import * as React from 'react';
 
 interface DotacjeHoReCaCardProps {
@@ -9,17 +17,10 @@ interface DotacjeHoReCaCardProps {
   title: string;
 }
 
-const DotacjeHoReCaCard: React.FC<DotacjeHoReCaCardProps> = ({
-  imageUrl,
-  title
-}) => {
+const DotacjeHoReCaCard = ({ imageUrl, title }: DotacjeHoReCaCardProps) => {
   return (
     <div className="flex gap-2.5 items-center px-3 py-2.5 max-w-[300px] text-xs font-bold text-white rounded-2xl border border-fuchsia-500 border-solid bg-neutral-700">
-      <img
-        src={imageUrl}
-        alt=""
-        className="shrink-0 self-start w-7 rounded-full aspect-square"
-      />
+      <TrashIcon />
       <h3 className="flex-auto self-stretch my-auto">{title}</h3>
       <SettingsIcon />
     </div>
@@ -85,30 +86,42 @@ function Dashboard() {
                 ))}
               </div>
               <div>
-                <Button className="mr-3">Zmień</Button>
-                <Button>Dodaj nowy</Button>
+                <Button className="mr-3 bg-fuchsia-800">Zmień</Button>
+                <Button className="bg-fuchsia-800">Dodaj nowy</Button>
               </div>
             </div>
 
             <div className="flex gap-2 px-5 h-20 py-4">
-              <Button><SettingsIcon width={32} height={32} /></Button>
-              <SettingsIcon width={32} height={32} />
-              <SettingsIcon width={32} height={32} />
+              <RoundButton>
+                <CogIcon width={20} height={20} color="#86198f" />
+              </RoundButton>
+              <RoundButton>
+                <CurrencyDollarIcon width={32} height={25} color="#86198f" />
+              </RoundButton>
+              <RoundButton>
+                <UserIcon width={32} height={25} color="#86198f" />
+              </RoundButton>
             </div>
           </div>
           <h2 className="text-base text-neutral-600 my-5">Przykłady</h2>
           <div className="flex md:flex-row flex-col gap-5">
             {exampleData.map((example, index) => (
-              <ExampleItem
-                key={index}
-                imageSrc={example.imageSrc}
-                text={example.text}
-              />
+              <ExampleItem key={index} text={example.text} />
             ))}
           </div>
         </div>
-        <div className="flex flex-row items-end justify-end w-full">
-          <Button>Asssa</Button>
+        <div className="flex flex-col items-end justify-end w-full gap-3">
+          <Button className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid">
+            + Nowy czat
+          </Button>
+          <button className="flex w-full gap-5 justify-between items-center px-6 py-2 text-sm font-bold rounded-xl bg-zinc-800 text-neutral-500 max-md:flex-wrap max-md:pl-5">
+            <input
+              type="text"
+              placeholder="Napisz tutaj"
+              className="bg-transparent h-full border-none focus:outline-none w-full text-neutral-500 placeholder:text-neutral-500"
+            />
+            <PaperAirplaneIcon width={20} color="#86198f" />
+          </button>
         </div>
       </div>
     </div>
