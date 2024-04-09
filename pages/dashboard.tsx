@@ -1,28 +1,44 @@
 import ExampleItem from '@/components/exampleItem';
+import Logo from '@/components/icons/logo';
 import SettingsIcon from '@/components/icons/settings';
+import Avatar from '@/components/layout/avatar';
 import Button from '@/components/layout/button';
+import CompetitionCard from '@/components/layout/competitionCard';
 import Panel from '@/components/layout/panel';
 import RoundButton from '@/components/layout/roundButton';
 import {
   CogIcon,
   CurrencyDollarIcon,
   PaperAirplaneIcon,
-  TrashIcon,
   UserIcon
 } from '@heroicons/react/solid';
+import { useSession } from 'next-auth/react';
 import * as React from 'react';
 
-interface DotacjeHoReCaCardProps {
-  imageUrl: string;
-  title: string;
+interface ChatMessageProps {
+  children: React.ReactNode;
+  type: 'question' | 'response';
 }
 
-const DotacjeHoReCaCard = ({ imageUrl, title }: DotacjeHoReCaCardProps) => {
+const Message = ({ children, type }: ChatMessageProps) => {
+  const { data: session } = useSession();
   return (
-    <div className="flex gap-2.5 items-center px-3 py-2.5 max-w-[300px] text-xs font-bold text-white rounded-2xl border border-fuchsia-500 border-solid bg-neutral-700">
-      <TrashIcon />
-      <h3 className="flex-auto self-stretch my-auto">{title}</h3>
-      <SettingsIcon />
+    <div className="flex gap-5 text-sm text-white max-w-[694px] max-md:flex-wrap">
+      {type === 'question' ? (
+        <Avatar
+        src={session?.user?.image}
+        alt="User avatar"
+        />
+      ) : (
+        <Logo className="w-11" />
+      )}
+      <div
+        className={`grow justify-center items-start px-5 py-4 rounded-3xl w-fit max-md:pr-5 max-md:max-w-full ${
+          type === 'question' ? 'bg-neutral-600' : 'bg-fuchsia-800'
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 };
@@ -78,7 +94,7 @@ function Dashboard() {
               <div className="flex flex-row items-center">
                 <p className="mr-5">Konkurs: </p>
                 {cards.map((card, index) => (
-                  <DotacjeHoReCaCard
+                  <CompetitionCard
                     key={index}
                     imageUrl={card.imageUrl}
                     title={card.title}
@@ -109,6 +125,14 @@ function Dashboard() {
               <ExampleItem key={index} text={example.text} />
             ))}
           </div>
+        </div>
+        <div className="flex gap-3 flex-col justify-end items-end h-full">
+          <Message type="question">
+            Przedstaw opis działalności gospodarczej.
+          </Message>
+          <Message type="response">
+            Przedstaw opis działalności gospodarczej.
+          </Message>
         </div>
         <div className="flex flex-col items-end justify-end w-full gap-3">
           <Button className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid">

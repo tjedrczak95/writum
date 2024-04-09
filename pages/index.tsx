@@ -17,7 +17,7 @@ export default function Home({ user }: { user: UserProps }) {
   const router = useRouter();
   const { data: session, status } = useSession();
   return (
-    <div className="self-center w-full max-w-[1323px] max-md:max-w-full">
+    <div className="w-full max-md:max-w-full">
       <Navbar />
       <div className="flex gap-5 max-md:flex-col max-md:gap-0 justify-center">
         <div className="flex flex-col w-[42%] max-md:ml-0 max-md:w-full">

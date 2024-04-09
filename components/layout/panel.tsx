@@ -1,35 +1,56 @@
 import FileCard from '@/components/layout/fileCard';
-import HistoryCard from '@/components/layout/historyCard';
+import HistoryCard, { HistoryElement } from '@/components/layout/historyCard';
 import { signOut } from 'next-auth/react';
-import * as React from 'react';
 import Logo from '../icons/logo';
 import { useRouter } from 'next/router';
+import { useRef, useState } from 'react';
 
 const Panel = () => {
   const router = useRouter();
-  const projects = [
+  const [files, setFiles] = useState<File[]>();
+  const [history, setHistory] = useState<HistoryElement[]>([
     {
-      name: 'Podaj nazwę projektu reali...',
-      message:
-        'Projekt realizuje misję zrównoważonego rozwoju dla firm działających na....'
+      title: 'Element historii',
+      message: 'Message',
+      data: new Date().getMilliseconds().toString()
     }
-  ];
+  ]);
+  const ref = useRef<HTMLInputElement>(null);
+  const deleteFile = (file: File) => {
+    let fileToDelete = files?.find((f: File) => f?.name === file?.name);
+    setFiles(files?.filter((file: File) => file.name !== fileToDelete?.name));
+  };
+  const deleteHistoryElement = (historyElement: HistoryElement) => {
+    let elementToDelete = history?.find(
+      (he: HistoryElement) => he?.title === historyElement?.title
+    );
+    setHistory(
+      history?.filter(
+        (he: HistoryElement) => he?.title !== elementToDelete?.title
+      )
+    );
+  };
+  const deleteAllHistory = () => {
+    setHistory([]);
+  };
+  const openFileDialog = () => {
+    ref.current?.click();
+  };
 
-  const instructions = [
-    {
-      title: 'Instrukcja.pdf',
-      type: 'PDF',
-      addedBy: 'User1234',
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/TEMP/351107be4e145c83084cd4fe0c1b8340012366f7d4524592679037b7056217cb?apiKey=964985196df6459492ace022ab7dffbe&'
+  const loadFiles = () => {
+    if (ref?.current?.files) {
+      let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
+        (file: File) => file
+      );
+      console?.log(readedFiles);
+      setFiles(readedFiles);
     }
-  ];
+  };
 
   return (
-    <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 md:max-w-[282px] max-w-full">
+    <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 max-w-full overflow-y-auto">
       <header
         className="flex gap-5 justify-between"
-        onClick={() => router?.push('/')}
       >
         <Logo />
         <div className="flex flex-col my-auto">
@@ -55,19 +76,23 @@ const Panel = () => {
           />
           <div className="my-auto">Staromiejska</div>
         </div>
-        <div className="justify-center py-1 my-auto text-xs text-center bg-fuchsia-500 rounded-3xl">
-          +2
-        </div>
       </section>
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">
         <h2 className="text-base text-fuchsia-900">Historia</h2>
-        <div className="text-sm text-right text-fuchsia-500 underline">
+        <button
+          className="text-sm text-right text-fuchsia-500 underline"
+          onClick={() => deleteAllHistory()}
+        >
           Usuń wszystko
-        </div>
+        </button>
       </section>
-      {projects.map((project, index) => (
-        <HistoryCard key={index} {...project} />
+      {history.map((historyElement, index) => (
+        <HistoryCard
+          key={index}
+          historyElement={historyElement}
+          deleteHistoryElement={deleteHistoryElement}
+        />
       ))}
       <div className="self-center mt-5 text-xs text-center text-fuchsia-500 underline">
         Pokaż wszystko
@@ -75,22 +100,27 @@ const Panel = () => {
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5 whitespace-nowrap">
         <h2 className="text-base text-fuchsia-900">Nauczanie</h2>
-        <div className="text-sm text-right text-fuchsia-500 underline">
+        <button
+          className="text-sm text-right text-fuchsia-500 underline"
+          onClick={openFileDialog}
+        >
           Dodaj
-        </div>
+        </button>
+        <input
+          type="file"
+          ref={ref}
+          className="hidden"
+          multiple
+          onChange={() => loadFiles()}
+        />
       </section>
-      {instructions.map((instruction, index) => (
-        <FileCard key={index} {...instruction} />
+      {files?.map((file, index) => (
+        <FileCard key={index} file={file} deleteFile={deleteFile} />
       ))}
       <div className="self-center mt-4 text-xs text-center text-fuchsia-500 underline">
         Pokaż wszystko
       </div>
       <button className="flex gap-3 self-center px-16 py-1.5 mt-11 text-xs text-center text-fuchsia-500 whitespace-nowrap rounded-xl border border-fuchsia-500 border-solid bg-zinc-800">
-        <img
-          src="https://cdn.builder.io/api/v1/image/assets/TEMP/7b07acb91681870d6cb861decc75c2b60e9c674b3749abe74da392640a7fcbcd?apiKey=964985196df6459492ace022ab7dffbe&"
-          alt=""
-          className="shrink-0 aspect-square w-[19px]"
-        />
         <span onClick={() => signOut({ callbackUrl: '/' })} className="my-auto">
           Wyloguj
         </span>
