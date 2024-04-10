@@ -43,6 +43,8 @@ const Message = ({ children, type }: ChatMessageProps) => {
   );
 };
 
+
+
 function Dashboard() {
   const cards = [
     {

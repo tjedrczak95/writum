@@ -4,6 +4,7 @@ import { MetaProps } from '@/components/layout/meta';
 import { useRouter } from 'next/router';
 import { LoadingDots } from '@/components/icons';
 import ClusterProvisioning from '@/components/layout/cluster-provisioning';
+import fs from "fs";
 
 export default function Layout({
   clusterStillProvisioning,
@@ -27,9 +28,6 @@ export default function Layout({
   }
 
   // You should remove this once your MongoDB Cluster is fully provisioned
-  if (clusterStillProvisioning) {
-    return <ClusterProvisioning />;
-  }
 
   return (
     <div className={router?.asPath === "/" ? "w-full mx-auto h-screen flex overflow-hidden bg-black" : "h-full w-full mx-auto flex overflow-hidden bg-black"}>

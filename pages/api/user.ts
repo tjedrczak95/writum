@@ -7,7 +7,6 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  console.log("aaa");
   if (req.method === 'GET') {
     try {
       const result = await searchUser(req.query.query as string);
