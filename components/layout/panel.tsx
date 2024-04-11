@@ -4,7 +4,6 @@ import { signOut } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
-import { LlamaParseReader } from 'llamaindex';
 
 const Panel = () => {
   const router = useRouter();
@@ -38,30 +37,28 @@ const Panel = () => {
     ref.current?.click();
   };
 
-  const loadFiles = async() => {
-    // const reader = new LlamaParseReader({ resultType: "markdown" });
-    const result = await fetch("/api/dirReader", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        dir: "/public/documents"
-      }),
-    });
+  const loadFiles = async () => {
+    console?.log(ref?.current?.files);
     if (ref?.current?.files) {
       let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
         (file: File) => file
       );
+      const result = await fetch('/api/dirReader', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          dir: readedFiles[0].name
+        })
+      });
       setFiles(readedFiles);
     }
   };
 
   return (
     <div className="flex flex-col px-6 py-5 font-bold rounded-3xl bg-zinc-800 md:max-w-[282px] max-w-full overflow-y-auto">
-      <header
-        className="flex gap-5 justify-between"
-      >
+      <header className="flex gap-5 justify-between">
         <Logo width={300} />
         <div className="flex flex-col my-auto">
           <h1 className="text-3xl text-fuchsia-600">Writum.AI</h1>
@@ -118,7 +115,7 @@ const Panel = () => {
         </button>
         <input
           type="file"
-          ref={ref}
+          ref={ref} 
           className="hidden"
           multiple
           onChange={() => loadFiles()}

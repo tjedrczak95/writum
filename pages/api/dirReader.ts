@@ -1,4 +1,4 @@
-import { SimpleDirectoryReader } from 'llamaindex';
+import { Document, LlamaParseReader, SimpleDirectoryReader } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 interface Input {
@@ -13,13 +13,12 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   const { dir }: Input =
     req.body;
   if (dir) {
-    const reader = new SimpleDirectoryReader();
-    const documents = await reader.loadData({directoryPath: dir});
-    const docsToText: string[] = documents?.map((doc) => doc.getText());
-    docsToText.length;
+    const reader = new LlamaParseReader();
+    const documents = await reader.loadData(dir).catch((err:any) => err);
+    // const docsToText: string[] = documents?.map((doc) => doc.getText());
 
     res.status(500).json({
-      error: {dupa: docsToText[0]}
+      error: {dupa: documents}
     });
   } else {
     await res.revalidate(`/`);
