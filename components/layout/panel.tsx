@@ -4,10 +4,20 @@ import { signOut } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
+import Modal from './modal';
+import { Document } from 'llamaindex';
 
-const Panel = () => {
+interface PanelProps
+{
+  setDocuments: (doc: Document[]) => void;
+}
+
+const Panel = ({setDocuments}: PanelProps) => {
   const router = useRouter();
   const [files, setFiles] = useState<File[]>();
+  const [toggleModal, setToggleModal] = useState(false);
+  const [modalTitle, setModalTitle] = useState('Historia czatu');
+  const [modalMode, setModalMode] = useState<'history' | 'files' | 'general'>();
   const [history, setHistory] = useState<HistoryElement[]>([
     {
       title: 'Element historii',
@@ -37,13 +47,32 @@ const Panel = () => {
     ref.current?.click();
   };
 
+  const openHistory = () => {
+    setModalTitle('Historia czatu');
+    setModalMode('history');
+    setToggleModal(true);
+  };
+
+  const readMongo = async () => {
+    const result = await fetch('/api/readMongo', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    const { data } = await result?.json();
+    if (data) {
+      setDocuments(data);
+    }
+  };
+
   const loadFiles = async () => {
     console?.log(ref?.current?.files);
     if (ref?.current?.files) {
       let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
         (file: File) => file
       );
-      const result = await fetch('/api/dirReader', {
+      const result = await fetch('/api/readDirectory', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -94,16 +123,19 @@ const Panel = () => {
           Usuń wszystko
         </button>
       </section>
-      {history.map((historyElement, index) => (
+      {history?.slice(0, 2)?.map((historyElement, index) => (
         <HistoryCard
           key={index}
           historyElement={historyElement}
           deleteHistoryElement={deleteHistoryElement}
         />
       ))}
-      <div className="self-center mt-5 text-xs text-center text-fuchsia-500 underline">
+      <button
+        onClick={() => openHistory()}
+        className="self-center mt-5 text-xs text-center text-fuchsia-500 underline"
+      >
         Pokaż wszystko
-      </div>
+      </button>
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5 whitespace-nowrap">
         <h2 className="text-base text-fuchsia-900">Nauczanie</h2>
@@ -115,7 +147,7 @@ const Panel = () => {
         </button>
         <input
           type="file"
-          ref={ref} 
+          ref={ref}
           className="hidden"
           multiple
           onChange={() => loadFiles()}
@@ -132,6 +164,20 @@ const Panel = () => {
           Wyloguj
         </span>
       </button>
+      <Modal
+        toggleModal={toggleModal}
+        setToggleModal={setToggleModal}
+        title={modalTitle}
+      >
+        {modalMode === 'history' &&
+          history.map((historyElement, index) => (
+            <HistoryCard
+              key={index}
+              historyElement={historyElement}
+              deleteHistoryElement={deleteHistoryElement}
+            />
+          ))}
+      </Modal>
     </div>
   );
 };

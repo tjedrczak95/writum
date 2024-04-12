@@ -1,6 +1,5 @@
 import ExampleItem from '@/components/exampleItem';
 import Logo from '@/components/icons/logo';
-import SettingsIcon from '@/components/icons/settings';
 import Avatar from '@/components/layout/avatar';
 import Button from '@/components/layout/button';
 import CompetitionCard from '@/components/layout/competitionCard';
@@ -12,8 +11,9 @@ import {
   PaperAirplaneIcon,
   UserIcon
 } from '@heroicons/react/solid';
+import { Document } from 'llamaindex';
 import { useSession } from 'next-auth/react';
-import * as React from 'react';
+import { useRef, useState } from 'react';
 
 interface ChatMessageProps {
   children: React.ReactNode;
@@ -25,10 +25,7 @@ const Message = ({ children, type }: ChatMessageProps) => {
   return (
     <div className="flex gap-5 text-sm text-white max-w-[694px] max-md:flex-wrap">
       {type === 'question' ? (
-        <Avatar
-        src={session?.user?.image}
-        alt="User avatar"
-        />
+        <Avatar src={session?.user?.image} alt="User avatar" />
       ) : (
         <Logo className="w-11" />
       )}
@@ -43,9 +40,22 @@ const Message = ({ children, type }: ChatMessageProps) => {
   );
 };
 
-
-
-function Dashboard() {
+const Dashboard = () => {
+  const [documents, setDocuments] = useState<Document[]>();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const sendMessage = async () => {
+    const query = inputRef?.current?.value;
+    const result = await fetch('/api/query', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        query
+      })
+    });
+    console?.log(result);
+  };
   const cards = [
     {
       imageUrl:
@@ -88,7 +98,7 @@ function Dashboard() {
   ];
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
-      <Panel />
+      <Panel setDocuments={setDocuments} />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col h-full">
         <div>
           <div className="flex flex-row w-full">
@@ -140,18 +150,26 @@ function Dashboard() {
           <Button className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid">
             + Nowy czat
           </Button>
-          <button className="flex w-full gap-5 justify-between items-center px-6 py-2 text-sm font-bold rounded-xl bg-zinc-800 text-neutral-500 max-md:flex-wrap max-md:pl-5">
-            <input
-              type="text"
-              placeholder="Napisz tutaj"
-              className="bg-transparent h-full border-none focus:outline-none w-full text-neutral-500 placeholder:text-neutral-500"
-            />
-            <PaperAirplaneIcon width={20} color="#86198f" />
-          </button>
+          <div className="flex flex-row w-full relative">
+            <div className="flex w-full gap-5 justify-between items-center px-6 py-2 text-sm font-bold rounded-xl bg-zinc-800 text-neutral-500 max-md:flex-wrap max-md:pl-5">
+              <input
+                type="text"
+                ref={inputRef}
+                placeholder="Napisz tutaj"
+                className="bg-transparent h-full border-none focus:outline-none w-full text-neutral-500 placeholder:text-neutral-500"
+              />
+            </div>
+            <button
+              onClick={() => sendMessage()}
+              className="absolute right-0 inset-y-0 mr-6"
+            >
+              <PaperAirplaneIcon width={20} color="#86198f" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
-}
+};
 
 export default Dashboard;
