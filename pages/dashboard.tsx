@@ -1,8 +1,8 @@
 import ExampleItem from '@/components/exampleItem';
-import Logo from '@/components/icons/logo';
-import Avatar from '@/components/layout/avatar';
 import Button from '@/components/layout/button';
+import Chat from '@/components/layout/chat';
 import CompetitionCard from '@/components/layout/competitionCard';
+import { MessageProps } from '@/components/layout/message';
 import Panel from '@/components/layout/panel';
 import RoundButton from '@/components/layout/roundButton';
 import {
@@ -12,39 +12,23 @@ import {
   UserIcon
 } from '@heroicons/react/solid';
 import { Document } from 'llamaindex';
-import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
-
-interface ChatMessageProps {
-  children: React.ReactNode;
-  type: 'question' | 'response';
-}
-
-const Message = ({ children, type }: ChatMessageProps) => {
-  const { data: session } = useSession();
-  return (
-    <div className="flex gap-5 text-sm text-white max-w-[694px] max-md:flex-wrap">
-      {type === 'question' ? (
-        <Avatar src={session?.user?.image} alt="User avatar" />
-      ) : (
-        <Logo className="w-11" />
-      )}
-      <div
-        className={`grow justify-center items-start px-5 py-4 rounded-3xl w-fit max-md:pr-5 max-md:max-w-full ${
-          type === 'question' ? 'bg-neutral-600' : 'bg-fuchsia-800'
-        }`}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
+import { useEffect, useRef, useState } from 'react';
 
 const Dashboard = () => {
   const [documents, setDocuments] = useState<Document[]>();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [messages, setMessages] = useState<MessageProps[]>([]);
+  const [message, setMessage] = useState<MessageProps>();
+  const [sended, setSended] = useState<boolean>(false);
   const sendMessage = async () => {
     const query = inputRef?.current?.value;
+    let newMessage: MessageProps = {
+      message: query ?? '',
+      type: 'question'
+    };
+    setMessage(newMessage);
+    setSended(true);
+    
     const result = await fetch('/api/query', {
       method: 'POST',
       headers: {
@@ -54,8 +38,27 @@ const Dashboard = () => {
         query
       })
     });
-    console?.log(result);
+    const response = await result?.json();
+    if (response?.payload?.result) {
+      newMessage = {
+        message: response?.payload?.result ?? '',
+        type: 'response'
+      };
+      setMessage(newMessage);
+      console?.log(response?.payload?.result);
+      setSended(true);
+    }
+
   };
+  useEffect(() => {
+    if(sended){
+    let msg = messages;
+    message && msg?.push(message);
+    message && setMessages(msg);
+    console?.log(msg);
+    setSended(false);
+    }
+  }, [message, messages]);
   const cards = [
     {
       imageUrl:
@@ -138,14 +141,7 @@ const Dashboard = () => {
             ))}
           </div>
         </div>
-        <div className="flex gap-3 flex-col justify-end items-end h-full">
-          <Message type="question">
-            Przedstaw opis działalności gospodarczej.
-          </Message>
-          <Message type="response">
-            Przedstaw opis działalności gospodarczej.
-          </Message>
-        </div>
+        <Chat messages={messages} />
         <div className="flex flex-col items-end justify-end w-full gap-3">
           <Button className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid">
             + Nowy czat

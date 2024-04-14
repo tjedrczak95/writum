@@ -9,6 +9,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
   try {
     const mongoClient = await clientPromise;
+    // @ts-expect-error
     const reader = new SimpleMongoReader(mongoClient);
     const documents = await reader
       ?.loadData('llamaindex_db', 'indexes')

@@ -1,4 +1,4 @@
-import { XCircleIcon, XIcon } from '@heroicons/react/solid';
+import { XIcon } from '@heroicons/react/solid';
 
 interface ModalProps {
   toggleModal: boolean;
