@@ -5,13 +5,20 @@ interface ModalProps {
   setToggleModal: (arg: boolean) => void;
   title: string;
   children?: React.ReactNode;
+  noTitle?: boolean;
 }
+
+
+
+export type ModalType =
+  'history' | 'files' | 'general' | 'competition' | 'project';
 
 const Modal = ({
   toggleModal,
   setToggleModal,
   title,
-  children
+  children,
+  noTitle
 }: ModalProps) => {
   return (
     <div
@@ -22,9 +29,9 @@ const Modal = ({
         !toggleModal ? 'hidden' : ''
       }`}
     >
-      <div className="relative p-4 w-full max-w-2xl max-h-full">
+      <div className="relative p-4 w-full max-w-[80%] max-h-full">
         <div className="relative bg-black rounded-lg shadow dark:bg-gray-700 rounded-[47px] p-10">
-          <div className="flex items-center justify-end rounded-t">
+          <div className="flex items-center justify-end rounded-t absolute top-10 right-10">
             <button
               type="button"
               onClick={() => setToggleModal(false)}
@@ -37,9 +44,9 @@ const Modal = ({
           </div>
           <div className="flex items-center justify-center flex-col">
             <h3 className="text-xl font-semibold text-white dark:text-white items-center justify-center">
-              {title}
+              {!noTitle && title}
             </h3>
-            <div className="flex items-center justify-center w-full mt-10">
+            <div className="flex items-center justify-center w-full">
               {children}
             </div>
           </div>

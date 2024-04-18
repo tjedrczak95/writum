@@ -1,43 +1,34 @@
 import FileCard from '@/components/layout/fileCard';
-import HistoryCard, { HistoryElement } from '@/components/layout/historyCard';
+import HistoryCard from '@/components/layout/historyCard';
 import { signOut } from 'next-auth/react';
 import Logo from '../icons/logo';
-import { useRouter } from 'next/router';
 import { useRef, useState } from 'react';
 import Modal from './modal';
-import { Document } from 'llamaindex';
+import { HistoryProps } from '@/lib/api/history';
 
-interface PanelProps
-{
-  setDocuments: (doc: Document[]) => void;
+interface PanelProps {
+  history: HistoryProps[] | null;
 }
 
-const Panel = ({setDocuments}: PanelProps) => {
-  const router = useRouter();
+const Panel = ({ history }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
   const [modalMode, setModalMode] = useState<'history' | 'files' | 'general'>();
-  const [history, setHistory] = useState<HistoryElement[]>([
-    {
-      title: 'Element historii',
-      message: 'Message',
-      data: new Date().getMilliseconds().toString()
-    }
-  ]);
+  const [currentHistory, setHistory] = useState<HistoryProps[] | undefined>(
+    history ?? []
+  );
   const ref = useRef<HTMLInputElement>(null);
   const deleteFile = (file: File) => {
     let fileToDelete = files?.find((f: File) => f?.name === file?.name);
     setFiles(files?.filter((file: File) => file.name !== fileToDelete?.name));
   };
-  const deleteHistoryElement = (historyElement: HistoryElement) => {
+  const deleteHistoryElement = (historyElement: HistoryProps) => {
     let elementToDelete = history?.find(
-      (he: HistoryElement) => he?.title === historyElement?.title
+      (he: HistoryProps) => he?._id === historyElement?._id
     );
     setHistory(
-      history?.filter(
-        (he: HistoryElement) => he?.title !== elementToDelete?.title
-      )
+      history?.filter((he: HistoryProps) => he?._id !== elementToDelete?._id)
     );
   };
   const deleteAllHistory = () => {
@@ -53,21 +44,7 @@ const Panel = ({setDocuments}: PanelProps) => {
     setToggleModal(true);
   };
 
-  const readMongo = async () => {
-    const result = await fetch('/api/readMongo', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    });
-    const { data } = await result?.json();
-    if (data) {
-      setDocuments(data);
-    }
-  };
-
   const loadFiles = async () => {
-    console?.log(ref?.current?.files);
     if (ref?.current?.files) {
       let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
         (file: File) => file
@@ -123,7 +100,7 @@ const Panel = ({setDocuments}: PanelProps) => {
           Usuń wszystko
         </button>
       </section>
-      {history?.slice(0, 2)?.map((historyElement, index) => (
+      {currentHistory?.slice(0, 2)?.map((historyElement, index) => (
         <HistoryCard
           key={index}
           historyElement={historyElement}
@@ -170,7 +147,7 @@ const Panel = ({setDocuments}: PanelProps) => {
         title={modalTitle}
       >
         {modalMode === 'history' &&
-          history.map((historyElement, index) => (
+          history?.map((historyElement, index) => (
             <HistoryCard
               key={index}
               historyElement={historyElement}

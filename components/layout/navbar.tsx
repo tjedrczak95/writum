@@ -16,7 +16,7 @@ export default function Navbar() {
         <div className="grow self-stretch my-auto">Jak to działa</div>
         <div className="self-stretch my-auto">Kontakt</div>
         <button className="justify-center self-stretch px-10 py-3 text-black bg-fuchsia-500 rounded-[30px] max-md:px-5" onClick={() => signIn('google', {callbackUrl: "/dashboard"})}>
-          {session ? session?.user?.name : "Zaloguj się"}
+          {session ? session.user?.name : "Zaloguj się"}
         </button>
       </div>
     </div>

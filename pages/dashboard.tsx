@@ -3,23 +3,43 @@ import Button from '@/components/layout/button';
 import Chat from '@/components/layout/chat';
 import CompetitionCard from '@/components/layout/competitionCard';
 import { MessageProps } from '@/components/layout/message';
+import Modal, { ModalType } from '@/components/layout/modal';
 import Panel from '@/components/layout/panel';
+import ProjectSettings from '@/components/layout/projectSettings';
 import RoundButton from '@/components/layout/roundButton';
+import { getUserHistory } from '@/lib/api/history';
 import {
   CogIcon,
   CurrencyDollarIcon,
   PaperAirplaneIcon,
   UserIcon
 } from '@heroicons/react/solid';
-import { Document } from 'llamaindex';
-import { useEffect, useRef, useState } from 'react';
+import { ChatHistory } from 'llamaindex';
+import { InferGetServerSidePropsType, NextPageContext } from 'next';
+import { getSession, useSession } from 'next-auth/react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 
-const Dashboard = () => {
-  const [documents, setDocuments] = useState<Document[]>();
+const Dashboard = ({
+  history
+}: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { data: session } = useSession();
+
   const [messages, setMessages] = useState<MessageProps[]>([]);
+  const [chatHistory, setChatHistory] = useState<ChatHistory>();
   const [message, setMessage] = useState<MessageProps>();
   const [sended, setSended] = useState<boolean>(false);
+  const [toggleModal, setToggleModal] = useState(false);
+  const [modalTitle, setModalTitle] = useState('Historia czatu');
+  const [modalType, setModalType] = useState<ModalType>();
+  const [value, setValue] = useState('');
+
+  const openSettingsProject = () => {
+    setModalTitle('Ustawienia projektu');
+    setModalType('competition');
+    setToggleModal(true);
+  };
+
   const sendMessage = async () => {
     const query = inputRef?.current?.value;
     let newMessage: MessageProps = {
@@ -28,35 +48,56 @@ const Dashboard = () => {
     };
     setMessage(newMessage);
     setSended(true);
-    
+    setValue('');
     const result = await fetch('/api/query', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        query
+        query,
+        chatHistory
       })
     });
     const response = await result?.json();
-    if (response?.payload?.result) {
+    if (response?.payload) {
       newMessage = {
-        message: response?.payload?.result ?? '',
+        message: response?.payload?.result?.response ?? '',
         type: 'response'
       };
       setMessage(newMessage);
-      console?.log(response?.payload?.result);
       setSended(true);
+      setChatHistory(response?.payload?.chatHistory);
     }
-
   };
+
+  const newChat = async () => {
+    setMessage(undefined);
+    setSended(true);
+    setChatHistory(undefined);
+    const result = await fetch('/api/saveHistory', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        chatHistory: chatHistory,
+        userId: session?.user?.name,
+        data: new Date().getMilliseconds().toString()
+      })
+    });
+  };
+
   useEffect(() => {
-    if(sended){
-    let msg = messages;
-    message && msg?.push(message);
-    message && setMessages(msg);
-    console?.log(msg);
-    setSended(false);
+    if (sended) {
+      let msg = messages;
+      if (!message) {
+        setMessages([]);
+      } else {
+        message && msg?.push(message);
+        message && setMessages(msg);
+      }
+      setSended(false);
     }
   }, [message, messages]);
   const cards = [
@@ -66,20 +107,6 @@ const Dashboard = () => {
       title: 'Dotacje HoReCa 2024'
     }
     // Add more card data as needed
-  ];
-  const images = [
-    {
-      src: 'https://cdn.builder.io/api/v1/image/assets/TEMP/cf5e22fab68897fb2ed2c2eefa7151417bdc90231f90196988ed7825a41d2c55?apiKey=964985196df6459492ace022ab7dffbe&',
-      alt: 'Image 1'
-    },
-    {
-      src: 'https://cdn.builder.io/api/v1/image/assets/TEMP/ecd810061631be15c97f5f6561058aae52f6674c077c1b9e3fd88f39d5a2a928?apiKey=964985196df6459492ace022ab7dffbe&',
-      alt: 'Image 2'
-    },
-    {
-      src: 'https://cdn.builder.io/api/v1/image/assets/TEMP/898c3f7523c12f2b85a6bdbe2257ec1df87749bd7682651320c5ea2db1711c87?apiKey=964985196df6459492ace022ab7dffbe&',
-      alt: 'Image 3'
-    }
   ];
 
   const exampleData = [
@@ -101,8 +128,8 @@ const Dashboard = () => {
   ];
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
-      <Panel setDocuments={setDocuments} />
-      <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col h-full">
+      <Panel history={history} />
+      <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
           <div className="flex flex-row w-full">
             <div className="grow flex items-center justify-between p-8 text-xl font-bold text-white whitespace-nowrap rounded-3xl bg-zinc-800 h-20 max-md:px-5 max-md:max-w-full">
@@ -123,7 +150,7 @@ const Dashboard = () => {
             </div>
 
             <div className="flex gap-2 px-5 h-20 py-4">
-              <RoundButton>
+              <RoundButton onClick={() => openSettingsProject()}>
                 <CogIcon width={20} height={20} color="#86198f" />
               </RoundButton>
               <RoundButton>
@@ -143,7 +170,10 @@ const Dashboard = () => {
         </div>
         <Chat messages={messages} />
         <div className="flex flex-col items-end justify-end w-full gap-3">
-          <Button className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid">
+          <Button
+            onClick={newChat}
+            className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid"
+          >
             + Nowy czat
           </Button>
           <div className="flex flex-row w-full relative">
@@ -151,6 +181,10 @@ const Dashboard = () => {
               <input
                 type="text"
                 ref={inputRef}
+                value={value}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  setValue(e.target?.value)
+                }
                 placeholder="Napisz tutaj"
                 className="bg-transparent h-full border-none focus:outline-none w-full text-neutral-500 placeholder:text-neutral-500"
               />
@@ -164,8 +198,29 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+      <Modal
+        toggleModal={toggleModal}
+        setToggleModal={setToggleModal}
+        title={modalTitle}
+        noTitle
+      >
+        {(modalType === 'competition' || modalType === 'project') && (
+          <ProjectSettings type={modalType} />
+        )}
+      </Modal>
     </div>
   );
+};
+
+export const getServerSideProps = async ({ req }: NextPageContext) => {
+  const session = await getSession({ req });
+  const user: any = session?.user;
+  const history = await getUserHistory(user?.id);
+  return {
+    props: {
+      history
+    }
+  };
 };
 
 export default Dashboard;
