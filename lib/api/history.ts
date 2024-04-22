@@ -1,36 +1,19 @@
 import clientPromise from '@/lib/mongodb';
-import { remark } from 'remark';
-import remarkMdx from 'remark-mdx';
-import { serialize } from 'next-mdx-remote/serialize';
-import { BSON } from 'bson';
+import { BSON, ObjectId } from 'bson';
+import { ChatHistory } from 'llamaindex';
+import { DeleteResult, Document, InsertOneResult } from 'mongodb';
 
-interface Message {
+export interface Message {
   content: string;
   role: string;
 }
 
 export interface HistoryProps {
-  _id: BSON.ObjectId | string;
+  _id?: BSON.ObjectId | string;
   userId: string;
   messages: Message[];
   date: string;
   messagesBefore: number;
-}
-
-export async function getMdxSource(postContents: string) {
-  // Use remark plugins to convert markdown into HTML string
-  const processedContent = await remark()
-    // Native remark plugin that parses markdown into MDX
-    .use(remarkMdx)
-    .process(postContents);
-
-  // Convert converted html to string format
-  const contentHtml = String(processedContent);
-
-  // Serialize the content string into MDX
-  const mdxSource = await serialize(contentHtml);
-
-  return mdxSource;
 }
 
 export async function getUserHistory(
@@ -59,4 +42,24 @@ export async function getUserHistory(
   } else {
     return null;
   }
+}
+
+export async function saveUserHistory(userId: string, history?: ChatHistory):Promise<InsertOneResult<Document>>{
+  const client = await clientPromise;
+  let newHistory = {
+    ...history,
+    userId: userId,
+    date: new Date().toISOString()
+  };
+    const collection = client.db('writumdb').collection('chatHistory');
+    const result = await collection?.insertOne(newHistory);
+    return result;
+}
+
+export async function deleteHistoryEntry(_id: string): Promise<DeleteResult | any>{
+  const client = await clientPromise;
+    const collection = client.db('writumdb').collection('chatHistory');
+    const query = { _id: { $eq: new ObjectId(_id) } };
+    const result = await collection?.deleteOne(query)?.catch((err) => console?.log(err));
+    return result;
 }

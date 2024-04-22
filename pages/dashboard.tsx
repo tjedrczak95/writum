@@ -7,39 +7,106 @@ import Modal, { ModalType } from '@/components/layout/modal';
 import Panel from '@/components/layout/panel';
 import ProjectSettings from '@/components/layout/projectSettings';
 import RoundButton from '@/components/layout/roundButton';
-import { getUserHistory } from '@/lib/api/history';
+import { HistoryProps, Message, getUserHistory } from '@/lib/api/history';
+import { Project, getUserProjects } from '@/lib/api/project';
+import { getUser } from '@/lib/api/user';
 import {
   CogIcon,
   CurrencyDollarIcon,
   PaperAirplaneIcon,
   UserIcon
 } from '@heroicons/react/solid';
-import { ChatHistory } from 'llamaindex';
+import { ObjectId } from 'bson';
 import { InferGetServerSidePropsType, NextPageContext } from 'next';
 import { getSession, useSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 
+interface ChatHistoryResponse {
+  messages: Message[];
+  messagesBefore: number;
+}
+
 const Dashboard = ({
-  history
+  history,
+  projects,
+  competitions,
+  user
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { data: session } = useSession();
 
   const [messages, setMessages] = useState<MessageProps[]>([]);
-  const [chatHistory, setChatHistory] = useState<ChatHistory>();
+  const [userHistory, setUserHistory] = useState<HistoryProps[] | null>(
+    history
+  );
+  const [currentChatHistory, setCurrentChatHistory] =
+    useState<ChatHistoryResponse | null>(null);
   const [message, setMessage] = useState<MessageProps>();
   const [sended, setSended] = useState<boolean>(false);
+  const [activeProjectID, setActiveProjectID] = useState<string | ObjectId>(
+    user?.settings?.activeProject ?? ''
+  );
+  const [activeCompetition, setActiveCompetition] = useState<
+    Project | undefined
+  >(
+    competitions?.find(
+      (competition: Project) =>
+        competition?._id === user?.settings?.activeCompetition
+    )
+  );
+  const [activeProject, setactiveProject] = useState<Project | undefined>(
+    projects?.find(
+      (project: Project) => project?._id === user?.settings?.activeProject
+    )
+  );
+  const [activeCompetitionID, setActiveCompetitionID] = useState<
+    string | ObjectId
+  >(user?.settings?.activeCompetition ?? '');
   const [toggleModal, setToggleModal] = useState(false);
-  const [modalTitle, setModalTitle] = useState('Historia czatu');
-  const [modalType, setModalType] = useState<ModalType>();
+  const [modalTitle, setModalTitle] = useState<string>();
+  const [modalType, setModalType] = useState<ModalType>('project');
   const [value, setValue] = useState('');
 
-  const openSettingsProject = () => {
-    setModalTitle('Ustawienia projektu');
+  const openProjectSettings = () => {
+    setModalTitle('');
+    setModalType('project');
+    setToggleModal(true);
+  };
+
+  const openChooseProject = () => {
+    setModalType('chooseProject');
+    setModalTitle('Wybierz projekt');
+    setToggleModal(true);
+  };
+
+  const openChooseCompetition = () => {
+    setModalTitle('Wybierz konkurs');
+    setModalType('chooseCompetition');
+    setToggleModal(true);
+  };
+
+  const openCompetitionSettings = () => {
+    setModalTitle('');
     setModalType('competition');
     setToggleModal(true);
   };
 
+  const changeActiveProject = async (_id: string | ObjectId) => {
+    setActiveProjectID(_id);
+    let newActiveProject = projects?.find(
+      (project: Project) => project?._id === _id
+    );
+    setactiveProject(newActiveProject);
+    setToggleModal(!toggleModal);
+  };
+
+  const changeActiveCompetiton = async (_id: string | ObjectId) => {
+    setActiveCompetitionID(_id);
+    let newActiveCompetition = competitions?.find(
+      (competition: Project) => competition?._id === _id
+    );
+    setActiveCompetition(newActiveCompetition);
+    setToggleModal(!toggleModal);
+  };
   const sendMessage = async () => {
     const query = inputRef?.current?.value;
     let newMessage: MessageProps = {
@@ -56,7 +123,7 @@ const Dashboard = ({
       },
       body: JSON.stringify({
         query,
-        chatHistory
+        currentChatHistory
       })
     });
     const response = await result?.json();
@@ -67,25 +134,36 @@ const Dashboard = ({
       };
       setMessage(newMessage);
       setSended(true);
-      setChatHistory(response?.payload?.chatHistory);
+      setCurrentChatHistory(response?.payload?.chatHistory);
     }
   };
 
   const newChat = async () => {
     setMessage(undefined);
     setSended(true);
-    setChatHistory(undefined);
-    const result = await fetch('/api/saveHistory', {
+    let newHistoryEntry: HistoryProps;
+    let newHistory = history;
+    if (currentChatHistory) {
+      newHistoryEntry = {
+        ...currentChatHistory,
+        date: new Date().toISOString(),
+        userId: user?.id ?? ''
+      };
+      newHistory?.push(newHistoryEntry);
+      setUserHistory(newHistory);
+    }
+    const result = await fetch('/api/history', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        chatHistory: chatHistory,
-        userId: session?.user?.name,
+        chatHistory: currentChatHistory,
+        userId: user?.id,
         data: new Date().getMilliseconds().toString()
       })
     });
+    setCurrentChatHistory(null);
   };
 
   useEffect(() => {
@@ -99,7 +177,7 @@ const Dashboard = ({
       }
       setSended(false);
     }
-  }, [message, messages]);
+  }, [message, messages, activeProject, activeCompetition]);
   const cards = [
     {
       imageUrl:
@@ -128,29 +206,35 @@ const Dashboard = ({
   ];
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
-      <Panel history={history} />
+      <Panel history={userHistory} openChooseProject={openChooseProject} />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
           <div className="flex flex-row w-full">
             <div className="grow flex items-center justify-between p-8 text-xl font-bold text-white whitespace-nowrap rounded-3xl bg-zinc-800 h-20 max-md:px-5 max-md:max-w-full">
               <div className="flex flex-row items-center">
                 <p className="mr-5">Konkurs: </p>
-                {cards.map((card, index) => (
+                {activeCompetition && (
                   <CompetitionCard
-                    key={index}
-                    imageUrl={card.imageUrl}
-                    title={card.title}
+                    project={activeCompetition}
+                    openCompetitionSettings={openCompetitionSettings}
+                    active={false}
                   />
-                ))}
+                )}
               </div>
               <div>
-                <Button className="mr-3 bg-fuchsia-800">Zmień</Button>
+                <Button
+                  onClick={() => openChooseCompetition()}
+                  className="mr-3 bg-fuchsia-800"
+                  disabled={!competitions}
+                >
+                  Zmień
+                </Button>
                 <Button className="bg-fuchsia-800">Dodaj nowy</Button>
               </div>
             </div>
 
             <div className="flex gap-2 px-5 h-20 py-4">
-              <RoundButton onClick={() => openSettingsProject()}>
+              <RoundButton onClick={() => openProjectSettings()}>
                 <CogIcon width={20} height={20} color="#86198f" />
               </RoundButton>
               <RoundButton>
@@ -202,10 +286,54 @@ const Dashboard = ({
         toggleModal={toggleModal}
         setToggleModal={setToggleModal}
         title={modalTitle}
-        noTitle
       >
-        {(modalType === 'competition' || modalType === 'project') && (
-          <ProjectSettings type={modalType} />
+        {modalType === 'project' && projects && (
+          <ProjectSettings
+            type={modalType}
+            projects={projects}
+            activeProjectId={activeProjectID}
+            setActiveProjectID={setActiveProjectID}
+          />
+        )}
+        {modalType === 'competition' && competitions && (
+          <ProjectSettings
+            type={modalType}
+            projects={competitions}
+            activeProjectId={activeCompetitionID}
+            setActiveProjectID={setActiveCompetitionID}
+          />
+        )}
+        {modalType === 'chooseCompetition' && competitions && (
+          <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+            {competitions?.map((competition, index) => (
+              <CompetitionCard
+                key={index}
+                project={competition}
+                active={activeCompetition?._id === competition?._id}
+                className="items-center justify-center h-14"
+                setActiveProject={changeActiveCompetiton}
+              />
+            ))}
+            <Button className="bg-fuchsia-800 w-full h-14">
+              <p>Dodaj nowy</p>
+            </Button>
+          </div>
+        )}
+        {modalType === 'chooseProject' && projects && (
+          <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+            {projects?.map((project, index) => (
+              <CompetitionCard
+                key={index}
+                project={project}
+                active={activeProject?._id === project?._id}
+                className="items-center justify-center h-14"
+                setActiveProject={changeActiveProject}
+              />
+            ))}
+            <Button className="bg-fuchsia-800 w-full h-14">
+              <p>Dodaj nowy</p>
+            </Button>
+          </div>
         )}
       </Modal>
     </div>
@@ -214,11 +342,23 @@ const Dashboard = ({
 
 export const getServerSideProps = async ({ req }: NextPageContext) => {
   const session = await getSession({ req });
-  const user: any = session?.user;
-  const history = await getUserHistory(user?.id);
+  const user = await getUser(session?.user?.email ?? '');
+  const history = await getUserHistory(user?.id ?? '');
+  const allProjects = await getUserProjects(user?.id ?? '');
+  const projects = allProjects?.filter(
+    (project: Project) => project?.type === 'project'
+  );
+  const competitions =
+    allProjects &&
+    allProjects?.filter(
+      (competition: Project) => competition?.type === 'competition'
+    );
   return {
     props: {
-      history
+      history,
+      projects,
+      competitions,
+      user
     }
   };
 };

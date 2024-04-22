@@ -1,35 +1,37 @@
 import { XIcon } from '@heroicons/react/solid';
+import { twMerge } from 'tailwind-merge';
 
 interface ModalProps {
   toggleModal: boolean;
   setToggleModal: (arg: boolean) => void;
-  title: string;
+  title?: string;
   children?: React.ReactNode;
   noTitle?: boolean;
+  className?: string;
 }
 
 
 
 export type ModalType =
-  'history' | 'files' | 'general' | 'competition' | 'project';
+  'history' | 'files' | 'general' | 'competition' | 'project' | 'chooseProject' | 'chooseCompetition';
 
 const Modal = ({
   toggleModal,
   setToggleModal,
   title,
   children,
-  noTitle
+  className
 }: ModalProps) => {
   return (
     <div
       id="default-modal"
       tabIndex={-1}
       aria-hidden={toggleModal}
-      className={`flex bg-zinc-800 bg-opacity-50 overflow-y-auto overflow-x-hidden fixed inset-x-0 mx-auto z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full ${
+      className={`flex bg-zinc-800 bg-opacity-50 overflow-y-auto overflow-x-hidden fixed inset-x-0 mx-auto z-50 justify-center items-center w-full md:inset-0 max-h-full ${
         !toggleModal ? 'hidden' : ''
       }`}
     >
-      <div className="relative p-4 w-full max-w-[80%] max-h-full">
+      <div className={twMerge(`relative p-4 w-full max-w-[80%] max-h-full ${className}`)}>
         <div className="relative bg-black rounded-lg shadow dark:bg-gray-700 rounded-[47px] p-10">
           <div className="flex items-center justify-end rounded-t absolute top-10 right-10">
             <button
@@ -44,7 +46,7 @@ const Modal = ({
           </div>
           <div className="flex items-center justify-center flex-col">
             <h3 className="text-xl font-semibold text-white dark:text-white items-center justify-center">
-              {!noTitle && title}
+              {title}
             </h3>
             <div className="flex items-center justify-center w-full">
               {children}

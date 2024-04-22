@@ -2,6 +2,7 @@
 const nextConfig = {
   swcMinify: true,
   reactStrictMode: true,
+  crossOrigin: 'anonymous',
   images: {
     domains: [
       'avatars.githubusercontent.com',
@@ -11,6 +12,7 @@ const nextConfig = {
       'cdn.builder.io'
     ]
   },
+  
   experimental: {
     legacyBrowsers: false,
     browsersListForSwc: true

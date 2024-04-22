@@ -25,7 +25,7 @@ export const authOptions: NextAuthOptions = {
     async session({ session, user }) {
       // Send properties to the client, like an access_token from a provider.
       session.user?.name === user.name;
-      return { ...session, user: { ...session?.user, id: user?.id } };
+      return { ...session, user: { ...session?.user, id: user?.id} };
     }
   }
 };

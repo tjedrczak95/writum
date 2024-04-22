@@ -22,7 +22,6 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     return;
   }
   const { query, chatHistory }: Input = req.body;
-  console?.log(chatHistory);
   if (query) {
     const vector_store = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
@@ -39,7 +38,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const chat_store = new SimpleChatStore();
     // const llm = new OpenAI({ model: 'gpt-4' });
     const chatEngine = new ContextChatEngine({
-      retriever: retriever, chatHistory: chatHistory?.messages
+      retriever: retriever,
+      chatHistory: chatHistory?.messages
     });
     const response = await chatEngine.chat({ message: query });
     if (response) {

@@ -5,12 +5,15 @@ import Logo from '../icons/logo';
 import { useRef, useState } from 'react';
 import Modal from './modal';
 import { HistoryProps } from '@/lib/api/history';
+import Button from './button';
 
 interface PanelProps {
   history: HistoryProps[] | null;
+  openChooseProject: () => void;
+
 }
 
-const Panel = ({ history }: PanelProps) => {
+const Panel = ({ history, openChooseProject }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
@@ -23,13 +26,22 @@ const Panel = ({ history }: PanelProps) => {
     let fileToDelete = files?.find((f: File) => f?.name === file?.name);
     setFiles(files?.filter((file: File) => file.name !== fileToDelete?.name));
   };
-  const deleteHistoryElement = (historyElement: HistoryProps) => {
+  const deleteHistoryElement = async (historyElement: HistoryProps) => {
     let elementToDelete = history?.find(
       (he: HistoryProps) => he?._id === historyElement?._id
     );
     setHistory(
       history?.filter((he: HistoryProps) => he?._id !== elementToDelete?._id)
     );
+    const result = await fetch('/api/history', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        _id: historyElement?._id
+      })
+    });
   };
   const deleteAllHistory = () => {
     setHistory([]);
@@ -45,6 +57,8 @@ const Panel = ({ history }: PanelProps) => {
   };
 
   const loadFiles = async () => {
+    const url = 'https://pdfobject.com/pdf/sample.pdf';
+    const response = await fetch(url);
     if (ref?.current?.files) {
       let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
         (file: File) => file
@@ -74,11 +88,11 @@ const Panel = ({ history }: PanelProps) => {
         </div>
       </header>
       <hr className="shrink-0 mt-7 h-px bg-black" />
-      <section className="flex gap-5 justify-between mt-3.5">
+      <section className="flex gap-5 justify-between mt-3.5 items-center">
         <h2 className="text-base text-fuchsia-900">Wybrane</h2>
-        <div className="text-sm text-right text-fuchsia-500 underline">
+        <Button onClick={() => openChooseProject()} className="text-sm text-right text-fuchsia-500 underline">
           Zmień projekt
-        </div>
+        </Button>
       </section>
       <section className="flex gap-5 justify-between mt-4 w-full text-white whitespace-nowrap">
         <div className="flex gap-5 text-sm">
@@ -145,7 +159,9 @@ const Panel = ({ history }: PanelProps) => {
         toggleModal={toggleModal}
         setToggleModal={setToggleModal}
         title={modalTitle}
+        className='w-[70%]'
       >
+        <div className='flex flex-col gap-5 mt-20 w-[80%]'>
         {modalMode === 'history' &&
           history?.map((historyElement, index) => (
             <HistoryCard
@@ -154,6 +170,7 @@ const Panel = ({ history }: PanelProps) => {
               deleteHistoryElement={deleteHistoryElement}
             />
           ))}
+          </div>
       </Modal>
     </div>
   );

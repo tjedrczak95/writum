@@ -1,4 +1,4 @@
-import { HistoryProps } from '@/lib/api/history';
+import { HistoryProps, Message } from '@/lib/api/history';
 import { TrashIcon } from '@heroicons/react/solid';
 
 interface HistoryCardProps {
@@ -19,8 +19,8 @@ const HistoryCard = ({
         <TrashIcon width={15} color="#de59ff" />
       </button>
     </div>
-    <div className="mt-2.5 text-xs text-neutral-400">
-      {historyElement?.messagesBefore}
+    <div className="mt-2.5 text-xs text-neutral-400" >
+      {historyElement?.messages[1].content}
     </div>
   </div>
 );

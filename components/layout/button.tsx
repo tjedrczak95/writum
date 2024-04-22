@@ -1,19 +1,18 @@
 import * as React from 'react';
 import { twMerge } from 'tailwind-merge';
 
-interface ButtonProps {
-  children: React.ReactNode;
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children?: React.ReactNode;
   className?: string;
-  onClick?: React.MouseEventHandler<HTMLButtonElement> | undefined;
 }
 
-const Button = ({ children, className = '', onClick }: ButtonProps) => {
+const Button = ({ children, className, ...props }: ButtonProps) => {
   return (
     <button
+      {...props}
       className={twMerge(
-        `justify-center px-9 h-11 text-base font-bold text-center text-white whitespace-nowrap rounded-2xl ${className}`
+        `justify-center px-9 h-11 text-base font-bold text-center text-white whitespace-nowrap rounded-2xl ${className} ${props?.disabled && 'bg-neutral-700'}`
       )}
-      onClick={onClick}
     >
       {children}
     </button>

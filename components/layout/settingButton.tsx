@@ -1,6 +1,5 @@
-import { InformationCircleIcon } from '@heroicons/react/solid';
 import { ReactNode } from 'react';
-import RoundButton from './roundButton';
+import RoundIcon from './roundIcon';
 
 interface SettingButtonProps {
   title: string;
@@ -23,7 +22,7 @@ const SettingButton = ({
 }: SettingButtonProps) => {
   return (
     <button onClick={onClick} id={id} className={`flex flex-row rounded-full p-2 ${active && 'bg-neutral-500'} w-full gap-2 ${className}`}>
-      <RoundButton className={`bg-fuchsia-500 w-[30px] h-[30px]`}>{icon}</RoundButton>
+      <RoundIcon className={`bg-fuchsia-500 w-[30px] h-[30px]`}>{icon}</RoundIcon>
       <span className={`flex-auto my-auto items-start m-0 justify-start flex ${!active ? 'text-white' : 'text-black'} ${titleClassName}`}>{title}</span>
     </button>
   );

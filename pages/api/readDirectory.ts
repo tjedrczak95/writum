@@ -1,5 +1,6 @@
 import clientPromise from '@/lib/mongodb';
 import {
+  LlamaParseReader,
   MongoDBAtlasVectorSearch,
   SimpleDirectoryReader,
   VectorStoreIndex,
@@ -20,10 +21,9 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
   const { dir }: Input = req.body;
   if (dir) {
-    const reader = new SimpleDirectoryReader();
-    MongoDBAtlasVectorSearch;
+    const reader = new LlamaParseReader({resultType: "markdown"});
     const documents = await reader
-      ?.loadData({ directoryPath: 'C:\\Users\\Tomihar\\Downloads\\gitt' })
+      ?.loadData('C:\\Users\\Tomihar\\Downloads\\gitt\\projekt3_hb.pdf')
       .catch((err) => err);
 
     const mongodb_client: MongoClient = await clientPromise;

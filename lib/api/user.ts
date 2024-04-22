@@ -3,16 +3,21 @@ import { remark } from 'remark';
 import remarkMdx from 'remark-mdx';
 import { serialize } from 'next-mdx-remote/serialize';
 import type { MDXRemoteSerializeResult } from 'next-mdx-remote';
+import { BSON, ObjectId } from 'bson';
+import { UpdateResult } from 'mongodb';
 
 export interface UserProps {
   name: string;
+  id: string;
   username: string;
   email: string;
   image: string;
-  bio: string;
-  bioMdx: MDXRemoteSerializeResult<Record<string, unknown>>;
-  followers: number;
   verified: boolean;
+  _id: string | ObjectId | null;
+  settings: {
+    activeProject: string;
+    activeCompetition: string;
+  };
 }
 
 export interface ResultProps {
@@ -41,17 +46,15 @@ Tincidunt quam neque in cursus viverra orci, dapibus nec tristique. Nullam ut si
 
 Et vivamus lorem pulvinar nascetur non. Pulvinar a sed platea rhoncus ac mauris amet. Urna, sem pretium sit pretium urna, senectus vitae. Scelerisque fermentum, cursus felis dui suspendisse velit pharetra. Augue et duis cursus maecenas eget quam lectus. Accumsan vitae nascetur pharetra rhoncus praesent dictum risus suspendisse.`;
 
-export async function getUser(username: string): Promise<UserProps | null> {
+export async function getUser(email: string): Promise<UserProps | null> {
   const client = await clientPromise;
-  const collection = client.db('writumdb').collection('users');
-  const results = await collection.findOne<UserProps>(
-    { username },
-    { projection: { _id: 0, emailVerified: 0 } }
-  );
+  const collection = client.db('test').collection('users');
+  const results = await collection.findOne<UserProps>({ email });
   if (results) {
     return {
       ...results,
-      bioMdx: await getMdxSource(results.bio || placeholderBio)
+      id: results?._id?.toString() ?? '',
+      _id: null
     };
   } else {
     return null;
@@ -69,8 +72,7 @@ export async function getFirstUser(): Promise<UserProps | null> {
   );
   if (results) {
     return {
-      ...results,
-      bioMdx: await getMdxSource(results.bio || placeholderBio)
+      ...results
     };
   } else {
     return null;
@@ -204,8 +206,26 @@ export async function getUserCount(): Promise<number> {
   return await collection.countDocuments();
 }
 
-export async function updateUser(username: string, bio: string) {
+export const updateUser = async ({
+  name,
+  username,
+  _id,
+  email,
+  image,
+  settings,
+  verified
+}: Partial<UserProps>): Promise<UpdateResult | null> => {
   const client = await clientPromise;
-  const collection = client.db('writumdb').collection('users');
-  return await collection.updateOne({ username }, { $set: { bio } });
-}
+  const newUser: Partial<UserProps> = {
+    email: email,
+    image: image,
+    name: name,
+    settings: settings,
+    username: username,
+    verified: verified
+  };
+  const collection = client.db('test').collection('users');
+  const query = { _id: { $eq: new BSON.ObjectId(_id ?? '') } };
+  const result = await collection.updateOne(query, [{ $set: { ...newUser } }]);
+  return result;
+};
