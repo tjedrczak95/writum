@@ -26,7 +26,7 @@ export default async function handler(
       });
     }
     try {
-      const result = await updateUser(username, bio);
+      const result = await updateUser(username);
       if (result) {
         await res.revalidate(`/${username}`);
       }
