@@ -13,7 +13,7 @@ interface ModalProps {
 
 
 export type ModalType =
-  'history' | 'files' | 'general' | 'competition' | 'project' | 'chooseProject' | 'chooseCompetition';
+  'history' | 'files' | 'general' | 'competition' | 'project' | 'chooseProject' | 'chooseCompetition' | 'addCompetition' | 'addProject';
 
 const Modal = ({
   toggleModal,

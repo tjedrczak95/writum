@@ -9,11 +9,19 @@ interface InfoModalPageProps {
   project: Project;
   register: UseFormRegister<Project>;
   submitHandler: () => void;
-  handleSubmit: UseFormHandleSubmit<Project, undefined>
+  handleSubmit: UseFormHandleSubmit<Project, undefined>;
 }
 
-const InfoModalPage = ({ type, project, register, submitHandler, handleSubmit }: InfoModalPageProps) => {
-  const [edit, setEdit] = useState(false);
+const InfoModalPage = ({
+  type,
+  project,
+  register,
+  submitHandler,
+  handleSubmit
+}: InfoModalPageProps) => {
+  const addMode = type?.toLowerCase()?.includes('add');
+  const [edit, setEdit] = useState(addMode);
+
   return (
     <form
       className="flex flex-col text-md gap-5"
@@ -23,13 +31,15 @@ const InfoModalPage = ({ type, project, register, submitHandler, handleSubmit }:
         <h1 className="text-white text-xl font-bold my-auto h-[52px] items-center flex">
           Informacje ogólne
         </h1>
-        <button
-          type="button"
-          onClick={() => setEdit(!edit)}
-          className="my-auto underline text-fuchsia-500"
-        >
-          Edytuj
-        </button>
+        {!addMode && (
+          <button
+            type="button"
+            onClick={() => setEdit(!edit)}
+            className="my-auto underline text-fuchsia-500"
+          >
+            Edytuj
+          </button>
+        )}
       </div>
       <h2 className="text-white max-md:max-w-full">
         Nazwa {type === 'project' ? 'projektu' : 'konkursu'}
@@ -47,7 +57,11 @@ const InfoModalPage = ({ type, project, register, submitHandler, handleSubmit }:
       />
       <h3 className="mt-7 text-white max-md:max-w-full">Ikona</h3>
       <div className="flex gap-5 justify-between mt-6 text-xl text-fuchsia-500 whitespace-nowrap w-20 h-20">
-        <img src={project?.image} alt="Course icon" className='rounded-full border border-fuchsia-500 border-solid'/>
+        <img
+          src={project?.image}
+          alt="Course icon"
+          className="rounded-full border border-fuchsia-500 border-solid"
+        />
       </div>
       {edit && (
         <Button type="submit" className="bg-fuchsia-800 w-fit">

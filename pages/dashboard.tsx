@@ -10,6 +10,8 @@ import RoundButton from '@/components/layout/roundButton';
 import { HistoryProps, Message, getUserHistory } from '@/lib/api/history';
 import { Project, getUserProjects } from '@/lib/api/project';
 import { getUser } from '@/lib/api/user';
+import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import { RootState } from '@/lib/store';
 import {
   CogIcon,
   CurrencyDollarIcon,
@@ -18,8 +20,11 @@ import {
 } from '@heroicons/react/solid';
 import { ObjectId } from 'bson';
 import { InferGetServerSidePropsType, NextPageContext } from 'next';
-import { getSession, useSession } from 'next-auth/react';
+import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { setCompetitions } from 'src/redux/slice/competitionsSlice';
+import { setProjects } from 'src/redux/slice/projectsSlice';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -28,12 +33,24 @@ interface ChatHistoryResponse {
 
 const Dashboard = ({
   history,
-  projects,
-  competitions,
+  fetchedProjects,
+  fetchedCompetitions,
+  fetchedActiveCompetition,
+  fetchedActiveProject,
   user
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+  const { competitions } = useSelector(
+    (state: RootState) => state.competitions
+  );
+  const { projects } = useAppSelector((state: RootState) => state?.projects);
+  const [activeCompetition, setActiveCompetition] = useState<Project | null>(
+    fetchedActiveCompetition
+  );
+  const [activeProject, setactiveProject] = useState<Project | null>(
+    fetchedActiveProject ?? null
+  );
   const inputRef = useRef<HTMLInputElement>(null);
-
+  const dispatch = useAppDispatch();
   const [messages, setMessages] = useState<MessageProps[]>([]);
   const [userHistory, setUserHistory] = useState<HistoryProps[] | null>(
     history
@@ -45,19 +62,6 @@ const Dashboard = ({
   const [activeProjectID, setActiveProjectID] = useState<string | ObjectId>(
     user?.settings?.activeProject ?? ''
   );
-  const [activeCompetition, setActiveCompetition] = useState<
-    Project | undefined
-  >(
-    competitions?.find(
-      (competition: Project) =>
-        competition?._id === user?.settings?.activeCompetition
-    )
-  );
-  const [activeProject, setactiveProject] = useState<Project | undefined>(
-    projects?.find(
-      (project: Project) => project?._id === user?.settings?.activeProject
-    )
-  );
   const [activeCompetitionID, setActiveCompetitionID] = useState<
     string | ObjectId
   >(user?.settings?.activeCompetition ?? '');
@@ -65,6 +69,7 @@ const Dashboard = ({
   const [modalTitle, setModalTitle] = useState<string>();
   const [modalType, setModalType] = useState<ModalType>('project');
   const [value, setValue] = useState('');
+  // const { projects } = useSelector((state: RootState) => state.projects);
 
   const openProjectSettings = () => {
     setModalTitle('');
@@ -75,12 +80,25 @@ const Dashboard = ({
   const openChooseProject = () => {
     setModalType('chooseProject');
     setModalTitle('Wybierz projekt');
+    console?.log(projects);
     setToggleModal(true);
   };
 
   const openChooseCompetition = () => {
     setModalTitle('Wybierz konkurs');
     setModalType('chooseCompetition');
+    setToggleModal(true);
+  };
+
+  const openAddCompetition = () => {
+    setModalTitle('Dodaj konkurs');
+    setModalType('addCompetition');
+    setToggleModal(true);
+  };
+
+  const openAddProject = () => {
+    setModalTitle('Dodaj projekt');
+    setModalType('addProject');
     setToggleModal(true);
   };
 
@@ -95,7 +113,7 @@ const Dashboard = ({
     let newActiveProject = projects?.find(
       (project: Project) => project?._id === _id
     );
-    setactiveProject(newActiveProject);
+    setactiveProject(newActiveProject ?? null);
     setToggleModal(!toggleModal);
   };
 
@@ -104,7 +122,7 @@ const Dashboard = ({
     let newActiveCompetition = competitions?.find(
       (competition: Project) => competition?._id === _id
     );
-    setActiveCompetition(newActiveCompetition);
+    setActiveCompetition(newActiveCompetition ?? null);
     setToggleModal(!toggleModal);
   };
   const sendMessage = async () => {
@@ -178,14 +196,15 @@ const Dashboard = ({
       setSended(false);
     }
   }, [message, messages, activeProject, activeCompetition]);
-  const cards = [
-    {
-      imageUrl:
-        'https://cdn.builder.io/api/v1/image/assets/TEMP/cad0c5c410d2535e85a65449fe7fbe0326523253a0b973e4cda19a49d48dd08f?apiKey=964985196df6459492ace022ab7dffbe&',
-      title: 'Dotacje HoReCa 2024'
-    }
-    // Add more card data as needed
-  ];
+
+  useEffect(() => {
+    fetchedProjects !== projects &&
+      fetchedProjects &&
+      dispatch(setProjects(fetchedProjects));
+    fetchedCompetitions !== competitions &&
+      fetchedCompetitions &&
+      dispatch(setCompetitions(fetchedCompetitions));
+  }, [competitions, dispatch, projects, fetchedProjects, fetchedCompetitions]);
 
   const exampleData = [
     {
@@ -229,7 +248,7 @@ const Dashboard = ({
                 >
                   Zmień
                 </Button>
-                <Button className="bg-fuchsia-800">Dodaj nowy</Button>
+                <Button onClick={() => openAddCompetition()} className="bg-fuchsia-800">Dodaj nowy</Button>
               </div>
             </div>
 
@@ -303,6 +322,18 @@ const Dashboard = ({
             setActiveProjectID={setActiveCompetitionID}
           />
         )}
+        {modalType === 'addCompetition' && (
+          <ProjectSettings
+            type={modalType}
+            setActiveProjectID={setActiveCompetitionID}
+          />
+        )}
+        {modalType === 'addProject' && (
+          <ProjectSettings
+            type={modalType}
+            setActiveProjectID={setActiveCompetitionID}
+          />
+        )}
         {modalType === 'chooseCompetition' && competitions && (
           <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
             {competitions?.map((competition, index) => (
@@ -345,19 +376,32 @@ export const getServerSideProps = async ({ req }: NextPageContext) => {
   const user = await getUser(session?.user?.email ?? '');
   const history = await getUserHistory(user?.id ?? '');
   const allProjects = await getUserProjects(user?.id ?? '');
-  const projects = allProjects?.filter(
+  const fetchedProjects = allProjects?.filter(
     (project: Project) => project?.type === 'project'
   );
-  const competitions =
+  console?.log(fetchedProjects);
+  const fetchedCompetitions =
     allProjects &&
     allProjects?.filter(
       (competition: Project) => competition?.type === 'competition'
     );
+  const fetchedActiveCompetition =
+    fetchedCompetitions?.find(
+      (competition: Project) =>
+        competition?._id === user?.settings?.activeCompetition
+    ) ?? null;
+  const fetchedActiveProject =
+    fetchedProjects?.find(
+      (project: Project) => project?._id === user?.settings?.activeProject
+    ) ?? null;
+
   return {
     props: {
       history,
-      projects,
-      competitions,
+      fetchedProjects,
+      fetchedCompetitions,
+      fetchedActiveCompetition,
+      fetchedActiveProject,
       user
     }
   };

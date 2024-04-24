@@ -4,7 +4,7 @@ import { ObjectId } from 'bson';
 import { twMerge } from 'tailwind-merge';
 
 interface CompetitionCardProps {
-  project: Project;
+  project?: Project;
   active: boolean;
   openCompetitionSettings?: () => void;
   setActiveProject?: (_id: string | ObjectId) => void;
@@ -16,15 +16,17 @@ export interface Competition {
 }
 
 const CompetitionCard = ({
-  project,
   active,
+  className,
+  project,
   openCompetitionSettings,
-  setActiveProject,
-  className
+  setActiveProject
 }: CompetitionCardProps) => {
   return (
     <div
-      onClick={() => setActiveProject && setActiveProject(project?._id)}
+      onClick={() =>
+        setActiveProject && project && setActiveProject(project?._id)
+      }
       className={twMerge(
         `flex gap-2.5 items-center px-3 py-2.5 w-full text-xs font-bold text-white rounded-2xl border border-fuchsia-500 border-solid bg-neutral-700 ${className} ${
           active && 'bg-fuchsia-900'

@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, Suspense, useState } from 'react';
 import SettingButton from './settingButton';
 import { DocumentIcon, InformationCircleIcon } from '@heroicons/react/outline';
 import InfoModalPage from './infoModalPage';
@@ -43,8 +43,8 @@ const MenuElementsDefault: MenuElement[] = [
 
 interface ProjectSettingsProps {
   type: ModalType;
-  projects: Project[];
-  activeProjectId: string | ObjectId;
+  projects?: Project[];
+  activeProjectId?: string | ObjectId;
   setActiveProjectID: (_id: string | ObjectId) => void;
 }
 
@@ -54,6 +54,8 @@ const ProjectSettings = ({
   activeProjectId,
   setActiveProjectID
 }: ProjectSettingsProps) => {
+  const isCompetition = type?.toLowerCase()?.includes('competition');
+  const addMode = type?.toLowerCase()?.includes('add');
   const { data: session } = useSession();
   const user: any = session?.user;
   const currentProject = projects?.find(
@@ -112,43 +114,49 @@ const ProjectSettings = ({
                 className="shrink-0 aspect-square w-[52px]"
               />
               <h1 className="flex-auto my-auto text-fuchsia-500 font-bold">
-                Ustawienia {type === 'competition' ? 'Konkursu' : 'Projektu'}
+                Ustawienia {isCompetition ? 'Konkursu' : 'Projektu'}
               </h1>
             </div>
-            <ul className="flex flex-col gap-3 text-md font-bold">
-              {MenuElementsDefault?.map((item: MenuElement, key: number) => (
-                <li key={key}>
-                  {
-                    <SettingButton
-                      title={item?.title}
-                      active={menuPosition === item?.id ? true : false}
-                      icon={item?.icon}
-                      id={item?.id}
-                      onClick={() => setMenuPosition(item?.id)}
+            {MenuElementsDefault && (
+              <ul className="flex flex-col gap-3 text-md font-bold">
+                {MenuElementsDefault?.map((item: MenuElement, key: number) => (
+                  <li key={key}>
+                    {
+                      <SettingButton
+                        title={item?.title}
+                        active={menuPosition === item?.id ? true : false}
+                        icon={item?.icon}
+                        id={item?.id}
+                        onClick={() => setMenuPosition(item?.id)}
+                      />
+                    }
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!addMode && (
+              <>
+                <hr className="shrink-0 mt-11 h-px bg-neutral-500 max-md:mt-10" />
+                <h3 className="mt-8 mb-6 font-bold text-fuchsia-500">
+                  Dodane {isCompetition ? 'konkursy' : 'projekty'}
+                </h3>
+                <div className="flex flex-col gap-5">
+                  {projects?.map((project: Project, key: number) => (
+                    <CompetitionCard
+                      project={project}
+                      key={key}
+                      active={project?._id === activeProjectId}
+                      setActiveProject={setActiveProject}
                     />
-                  }
-                </li>
-              ))}
-            </ul>
-            <hr className="shrink-0 mt-11 h-px bg-neutral-500 max-md:mt-10" />
-            <h3 className="mt-8 mb-6 font-bold text-fuchsia-500">
-              Dodane {type === 'competition' ? 'konkursy' : 'projekty'}
-            </h3>
-            <div className="flex flex-col gap-5">
-              {projects?.map((project: Project, key: number) => (
-                <CompetitionCard
-                  project={project}
-                  key={key}
-                  active={project?._id === activeProjectId}
-                  setActiveProject={setActiveProject}
-                />
-              ))}
-            </div>
+                  ))}
+                </div>
+              </>
+            )}
           </nav>
         </div>
       </div>
       <div className="w-[80%]">
-        {currentProject && (
+        {(currentProject || addMode) && (
           <InfoModalPage
             type={type}
             project={getValues()}

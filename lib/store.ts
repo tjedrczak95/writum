@@ -1,0 +1,20 @@
+import { configureStore } from '@reduxjs/toolkit'
+import { apiSlice } from 'src/redux/services/apiSlice'
+import { competitionsSlice } from 'src/redux/slice/competitionsSlice'
+import { projectsSlice } from 'src/redux/slice/projectsSlice'
+
+export const makeStore = () => {
+  return configureStore({
+    reducer: {
+        projects: projectsSlice?.reducer,
+        competitions: competitionsSlice?.reducer,
+        [apiSlice.reducerPath]: apiSlice.reducer,
+    }
+  })
+}
+
+// Infer the type of makeStore
+export type AppStore = ReturnType<typeof makeStore>
+// Infer the `RootState` and `AppDispatch` types from the store itself
+export type RootState = ReturnType<AppStore['getState']>
+export type AppDispatch = AppStore['dispatch']
