@@ -63,3 +63,11 @@ export async function deleteHistoryEntry(_id: string): Promise<DeleteResult | an
     const result = await collection?.deleteOne(query)?.catch((err) => console?.log(err));
     return result;
 }
+
+export async function deleteUserHistory(userId: string): Promise<DeleteResult | any>{
+  const client = await clientPromise;
+    const collection = client.db('writumdb').collection('chatHistory');
+    const query = { userId: { $eq: userId } };
+    const result = await collection?.deleteMany(query)?.catch((err) => console?.log(err));
+    return result;
+}

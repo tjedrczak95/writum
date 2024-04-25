@@ -4,11 +4,18 @@ import {
   SimpleChatStore,
   VectorStoreIndex,
   serviceContextFromDefaults,
-  SimpleChatEngine,
   ContextChatEngine,
   ChatHistory
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
+
+export const GPT_SETTINGS: Partial<OpenAI> = {
+  model: 'gpt-4-turbo',
+  temperature: 0.6,
+  maxTokens: 50,
+  topP: 0.8,
+  timeout: 10
+};
 
 interface Input {
   query: string;
@@ -28,15 +35,15 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       collectionName: 'indexes',
       indexName: 'vector_index'
     });
-    const serviceContext = await serviceContextFromDefaults();
+    const llm = new OpenAI({ ...GPT_SETTINGS });
+    const serviceContext = await serviceContextFromDefaults({ llm: llm });
     const vector_store_index = await VectorStoreIndex.fromVectorStore(
       vector_store,
       serviceContext
     );
     const retriever = vector_store_index?.asRetriever();
-    retriever.similarityTopK = 2;
+    retriever.similarityTopK = 3;
     const chat_store = new SimpleChatStore();
-    // const llm = new OpenAI({ model: 'gpt-4' });
     const chatEngine = new ContextChatEngine({
       retriever: retriever,
       chatHistory: chatHistory?.messages

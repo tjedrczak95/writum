@@ -67,7 +67,7 @@ const ProjectSettings = ({
   const addMode = type?.toLowerCase()?.includes('add');
   const dispatch = useAppDispatch();
   const [file, setFile] = useState<File>();
-  const [edit, setEdit] = useState<boolean>(false);
+  const [edit, setEdit] = useState<boolean>(addMode);
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
   const user: any = session?.user;
@@ -115,7 +115,7 @@ const ProjectSettings = ({
 
         if (uploadResponse.ok) {
           newFileURL = url + file?.name;
-          setValue('image', newFileURL);
+          setFile(undefined);
         } else {
           console.error('S3 Upload Error:', uploadResponse);
           toast.error('Upload failed.');
@@ -135,7 +135,7 @@ const ProjectSettings = ({
         type?.substring(2) === 'project' ? 'project' : 'competition';
       formData.userId = user?.id;
     }
-    formData.image = newFileURL ?? formData?.image;
+    formData.image = newFileURL === '' ? formData?.image : newFileURL;
     const result = await fetch('/api/project', {
       method: addMode ? 'POST' : 'PATCH',
       headers: {
@@ -147,11 +147,10 @@ const ProjectSettings = ({
       })
     });
     if (result.ok) {
+      const { insertedId } = await result?.json();
+      formData._id = insertedId;
       let newObjectArray = isCompetition ? [...competitions] : [...projects];
       addMode ? newObjectArray.push(formData) : newObjectArray[newObjectArray?.findIndex((project: Project) => project?._id === formData?._id)] = formData;
-      if (newObjectArray?.length === 1) {
-      }
-
       dispatch(
         isCompetition
           ? setCompetitions(newObjectArray)

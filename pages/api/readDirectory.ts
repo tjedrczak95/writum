@@ -1,57 +1,62 @@
-import clientPromise from '@/lib/mongodb';
-import {
-  LlamaParseReader,
-  MongoDBAtlasVectorSearch,
-  SimpleDirectoryReader,
-  VectorStoreIndex,
-  serviceContextFromDefaults,
-  storageContextFromDefaults
-} from 'llamaindex';
-import { MongoClient } from 'mongodb';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { promises as fs } from 'fs';
+import path from 'path';
+import * as formidable from 'formidable';
 
-interface Input {
-  dir: string;
-}
+export const config = {
+  api: {
+    bodyParser: false
+  }
+};
 
-async function handler(req: NextApiRequest, res: NextApiResponse) {
+type ProcessedFiles = Array<[string, formidable.File]>;
+
+const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const { dir }: Input = req.body;
-  if (dir) {
-    const reader = new LlamaParseReader({resultType: "markdown"});
-    const documents = await reader
-      ?.loadData('C:\\Users\\Tomihar\\Downloads\\gitt\\projekt3_hb.pdf')
-      .catch((err) => err);
+  const targetPath = path.join(process.cwd(), `/tmp/`);
+  let status = 200,
+    resultBody = { status: 'ok', message: 'Pliki wczytano pomyślnie!' };
 
-    const mongodb_client: MongoClient = await clientPromise;
-    const atlas_vector_search = new MongoDBAtlasVectorSearch({
-      dbName: 'llamaindex_db',
-      collectionName: 'indexes',
-      indexName: 'vector_index'
-    });
-    const storageContext = await storageContextFromDefaults({
-      vectorStore: atlas_vector_search
-    });
+  /* Get files using formidable */
+  const files = await new Promise<ProcessedFiles | undefined>(
+    (resolve, reject) => {
+      const form = new formidable.IncomingForm();
+      const files: ProcessedFiles = [];
+      form.on('file', function (field, file) {
+        files.push([field, file]);
+      });
+      form.on('end', () => resolve(files));
+      form.on('error', (err) => reject(err));
+      form.parse(req, () => {
+        //
+      });
+    }
+  ).catch((e) => {
+    status = 500;
+    resultBody = {
+      status: 'fail',
+      message: 'Upload error'
+    };
+  });
 
-    const serviceContext = await serviceContextFromDefaults();
+  if (files?.length) {
+    /* Create directory for uploads */
+    try {
+      await fs.access(targetPath);
+    } catch (e) {
+      await fs.mkdir(targetPath);
+    }
 
-    const vector_store_index = await VectorStoreIndex.fromDocuments(documents, {
-      storageContext,
-      serviceContext
-    });
-
-    res.status(200).json({
-      payload: {
-        result: documents
-      }
-    });
-  } else {
-    await res.revalidate(`/`);
-    res.status(500).send('Error');
+    /* Move uploaded files to directory */
+    for (const file of files) {
+      const tempPath = file[1].filepath;
+      await fs.rename(tempPath, targetPath + file[1].originalFilename);
+    }
   }
-}
+  res.status(status).json(resultBody);
+};
 
 export default handler;

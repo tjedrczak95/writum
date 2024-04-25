@@ -46,7 +46,9 @@ const Dashboard = ({
   const [activeCompetition, setActiveCompetition] = useState<Project | null>(
     fetchedCompetitions && fetchedCompetitions[0]
   );
-  const [activeProject, setactiveProject] = useState<Project | null>(fetchedProjects && fetchedProjects[0]);
+  const [activeProject, setactiveProject] = useState<Project | null>(
+    fetchedProjects && fetchedProjects[0]
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const [messages, setMessages] = useState<MessageProps[]>([]);
@@ -112,8 +114,38 @@ const Dashboard = ({
       (project: Project) => project?._id === _id
     );
     setactiveProject(newActiveProject ?? null);
-    await newChat();
+    currentChatHistory && (await newChat());
     setToggleModal(!toggleModal);
+  };
+
+  const deleteProject = async (_id: string | ObjectId, type: string) => {
+    setToggleModal(!toggleModal);
+    const result = await fetch('/api/project', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        _id
+      })
+    });
+    if (result?.ok) {
+      console?.log(_id);
+      toast.success('Pomyślnie usunięto');
+      dispatch(
+        type === 'project'
+          ? setProjects(
+              projects?.filter((project: Project) => project?._id !== _id)
+            )
+          : setCompetitions(
+              competitions?.filter(
+                (competition: Project) => competition?._id !== _id
+              )
+            )
+      );
+    } else {
+      toast.error('Wystąpił błąd');
+    }
   };
 
   const changeActiveCompetiton = async (_id: string | ObjectId) => {
@@ -122,7 +154,7 @@ const Dashboard = ({
       (competition: Project) => competition?._id === _id
     );
     setActiveCompetition(newActiveCompetition ?? null);
-    await newChat();
+    currentChatHistory && (await newChat());
     setToggleModal(!toggleModal);
   };
   const sendMessage = async () => {
@@ -155,15 +187,14 @@ const Dashboard = ({
       setMessage(newMessage);
       setSended(true);
       setCurrentChatHistory(response?.payload?.chatHistory);
-    }
-    else 
-    {
+    } else {
       toast?.error('Wystąpił błąd');
       setLoadingResponse(false);
     }
   };
 
   const newChat = async () => {
+    console?.log('aa');
     setMessage(undefined);
     setSended(true);
     let newHistoryEntry: HistoryProps;
@@ -232,7 +263,11 @@ const Dashboard = ({
   ];
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
-      <Panel history={userHistory} openChooseProject={openChooseProject} activeProject={activeProject} />
+      <Panel
+        history={userHistory}
+        openChooseProject={openChooseProject}
+        activeProject={activeProject}
+      />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
           <div className="flex flex-row w-full">
@@ -255,7 +290,12 @@ const Dashboard = ({
                 >
                   Zmień
                 </Button>
-                <Button onClick={() => openAddCompetition()} className="bg-fuchsia-800">Dodaj nowy</Button>
+                <Button
+                  onClick={() => openAddCompetition()}
+                  className="bg-fuchsia-800"
+                >
+                  Dodaj nowy
+                </Button>
               </div>
             </div>
 
@@ -350,9 +390,13 @@ const Dashboard = ({
                 active={activeCompetition?._id === competition?._id}
                 className="items-center justify-center h-14"
                 setActiveProject={changeActiveCompetiton}
+                deleteProject={deleteProject}
               />
             ))}
-            <Button className="bg-fuchsia-800 w-full h-14">
+            <Button
+              onClick={() => openAddCompetition()}
+              className="bg-fuchsia-800 w-full h-14"
+            >
               <p>Dodaj nowy</p>
             </Button>
           </div>
@@ -368,7 +412,10 @@ const Dashboard = ({
                 setActiveProject={changeActiveProject}
               />
             ))}
-            <Button className="bg-fuchsia-800 w-full h-14">
+            <Button
+              onClick={() => openAddProject()}
+              className="bg-fuchsia-800 w-full h-14"
+            >
               <p>Dodaj nowy</p>
             </Button>
           </div>
@@ -383,9 +430,9 @@ export const getServerSideProps = async ({ req }: NextPageContext) => {
   const user = await getUser(session?.user?.email ?? '');
   const history = await getUserHistory(user?.id ?? '');
   const allProjects = await getUserProjects(user?.id ?? '');
-  const fetchedProjects = allProjects?.filter(
-    (project: Project) => project?.type === 'project'
-  ) ?? null;
+  const fetchedProjects =
+    allProjects?.filter((project: Project) => project?.type === 'project') ??
+    null;
   const fetchedCompetitions =
     allProjects &&
     allProjects?.filter(

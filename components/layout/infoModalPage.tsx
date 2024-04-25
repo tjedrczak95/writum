@@ -6,7 +6,7 @@ import {
   UseFormRegister,
   UseFormReset
 } from 'react-hook-form';
-import { ChangeEvent, MouseEvent, useRef, useState } from 'react';
+import { ChangeEvent, MouseEvent, useEffect, useRef, useState } from 'react';
 import Button from './button';
 import RoundButton from './roundButton';
 import { PlusIcon } from '@heroicons/react/solid';

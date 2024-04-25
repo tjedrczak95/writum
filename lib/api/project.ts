@@ -10,6 +10,7 @@ export interface Project {
   industry: string;
   userId: string;
   type: ModalType;
+  documentIds?: string[];
 }
 
 export async function getUserProjects(
@@ -46,7 +47,8 @@ export async function updateProject({
   industry,
   name,
   type,
-  userId
+  userId,
+  documentIds
 }: Partial<Project>): Promise<UpdateResult | null> {
   const client = await clientPromise;
   const newObject: Partial<Project> = {
@@ -54,7 +56,8 @@ export async function updateProject({
     industry: industry,
     name: name,
     type: type,
-    userId: userId
+    userId: userId,
+    documentIds: documentIds
   };
   try {
     const collection = client.db('writumdb').collection('projects');

@@ -1,12 +1,14 @@
-import { Project } from '@/lib/api/project';
-import { CogIcon } from '@heroicons/react/solid';
+import { Project, deleteProject } from '@/lib/api/project';
+import { CogIcon, PhotographIcon, TrashIcon } from '@heroicons/react/solid';
 import { ObjectId } from 'bson';
 import { twMerge } from 'tailwind-merge';
+import { ModalType } from './modal';
 
 interface CompetitionCardProps {
   project?: Project;
   active: boolean;
   openCompetitionSettings?: () => void;
+  deleteProject?: (_id: string | ObjectId, type: string) => void;
   setActiveProject?: (_id: string | ObjectId) => void;
   className?: string;
 }
@@ -20,28 +22,44 @@ const CompetitionCard = ({
   className,
   project,
   openCompetitionSettings,
-  setActiveProject
+  setActiveProject,
+  deleteProject
 }: CompetitionCardProps) => {
   return (
     <div
-      onClick={() =>
-        setActiveProject && project && setActiveProject(project?._id)
-      }
       className={twMerge(
         `flex gap-2.5 items-center px-3 py-2.5 w-full text-xs font-bold text-white rounded-2xl border border-fuchsia-500 border-solid bg-neutral-700 ${className} ${
           active && 'bg-fuchsia-900'
         }`
       )}
     >
-      <img
-        src={project?.image}
-        alt=""
-        className="shrink-0 rounded-full border border-fuchsia-500 border-solid w-10 h-10"
-      />
-      <h3 className="flex-auto self-stretch my-auto">{project?.name}</h3>
+      {!project?.image ? (
+        <PhotographIcon width={20} />
+      ) : (
+        <img
+          src={project?.image}
+          alt=""
+          className="shrink-0 rounded-full border border-fuchsia-500 border-solid w-10 h-10"
+        />
+      )}
+      <h3
+        onClick={() =>
+          setActiveProject && project && setActiveProject(project?._id)
+        }
+        className="flex-auto self-stretch my-auto"
+      >
+        {project?.name}
+      </h3>
       {openCompetitionSettings && (
         <button onClick={() => openCompetitionSettings()}>
           <CogIcon width={20} color="#de59ff" />
+        </button>
+      )}
+      {deleteProject && (
+        <button
+          onClick={() => deleteProject(project?._id ?? '', project?.type ?? '')}
+        >
+          <TrashIcon width={20} color="#de59ff" />
         </button>
       )}
     </div>

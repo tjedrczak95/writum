@@ -1,22 +1,23 @@
 import FileCard from '@/components/layout/fileCard';
 import HistoryCard from '@/components/layout/historyCard';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRef, useState } from 'react';
 import Modal from './modal';
 import { HistoryProps } from '@/lib/api/history';
 import Button from './button';
 import { Project } from '@/lib/api/project';
+import { toast } from 'react-toastify';
 
 interface PanelProps {
   history: HistoryProps[] | null;
   openChooseProject: () => void;
   activeProject: Project | null;
-
 }
 
 const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
+  const { data: session } = useSession();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
   const [modalMode, setModalMode] = useState<'history' | 'files' | 'general'>();
@@ -45,7 +46,18 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       })
     });
   };
-  const deleteAllHistory = () => {
+  const deleteAllHistory = async () => {
+    const result = await fetch('/api/history', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        userId: activeProject?.userId
+      })
+    });
+    const { message } = await result?.json();
+    result?.ok ? toast?.success(message) : toast.error(message);
     setHistory([]);
   };
   const openFileDialog = () => {
@@ -59,22 +71,47 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
   };
 
   const loadFiles = async () => {
-    const url = 'https://pdfobject.com/pdf/sample.pdf';
-    const response = await fetch(url);
-    if (ref?.current?.files) {
-      let readedFiles: File[] = Array.from(ref?.current?.files)?.map(
-        (file: File) => file
-      );
-      const result = await fetch('/api/readDirectory', {
+    const formData = new FormData();
+    const files = ref?.current?.files;
+    files &&
+      Object.values(files).forEach((file) => {
+        formData.append('file', file);
+      });
+
+    /* Send request to our api route */
+    const response = await fetch('/api/readDirectory', {
+      method: 'POST',
+      body: formData
+    });
+
+    const body = (await response.json()) as {
+      status: 'ok' | 'fail';
+      message: string;
+    };
+    if (body?.status === 'fail') {
+      toast.error(body?.message);
+      return;
+    } else {
+      toast.success(body?.message);
+      const response = await fetch('/api/readTempDirectory', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          dir: readedFiles[0].name
+          project: { ...activeProject }
         })
       });
-      setFiles(readedFiles);
+      const updateResponse = (await response.json()) as {
+        status: 'ok' | 'fail';
+        message: string;
+      };
+      if (updateResponse?.status === 'fail') {
+        toast.error(updateResponse?.message);
+        return;
+      } else {
+        toast.success(updateResponse?.message);
+      }
     }
   };
 
@@ -92,20 +129,24 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       <hr className="shrink-0 mt-7 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-3.5 items-center">
         <h2 className="text-base text-fuchsia-900">Wybrane</h2>
-        <Button onClick={() => openChooseProject()} className="text-sm text-right text-fuchsia-500 underline">
+        <Button
+          onClick={() => openChooseProject()}
+          className="text-sm text-right text-fuchsia-500 underline"
+        >
           Zmień projekt
         </Button>
       </section>
       <section className="flex gap-5 justify-between mt-4 w-full text-white whitespace-nowrap">
-        {activeProject && <div className="flex gap-5 text-sm">
-          <img
-            src={activeProject?.image}
-            alt=""
-            className="shrink-0 rounded-full border border-fuchsia-500 border-solid aspect-square w-[34px]"
-          />
-          <div className="my-auto">{activeProject?.name}</div>
-        </div>
-}
+        {activeProject && (
+          <div className="flex gap-5 text-sm">
+            <img
+              src={activeProject?.image}
+              alt=""
+              className="shrink-0 rounded-full border border-fuchsia-500 border-solid aspect-square w-[34px]"
+            />
+            <div className="my-auto">{activeProject?.name}</div>
+          </div>
+        )}
       </section>
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">
@@ -133,15 +174,10 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5 whitespace-nowrap">
         <h2 className="text-base text-fuchsia-900">Nauczanie</h2>
-        <button
-          className="text-sm text-right text-fuchsia-500 underline"
-          onClick={openFileDialog}
-        >
-          Dodaj
-        </button>
         <input
           type="file"
           ref={ref}
+          accept=".PDF"
           className="hidden"
           multiple
           onChange={() => loadFiles()}
@@ -150,9 +186,12 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       {files?.map((file, index) => (
         <FileCard key={index} file={file} deleteFile={deleteFile} />
       ))}
-      <div className="self-center mt-4 text-xs text-center text-fuchsia-500 underline">
-        Pokaż wszystko
-      </div>
+        <Button
+          className="rounded-2xl mr-3 bg-fuchsia-800 h-11 mt-5"
+          onClick={openFileDialog}
+        >
+          {activeProject?.documentIds ? 'Naucz od nowa' : 'Prześlij pliki'}
+        </Button>
       <button className="flex gap-3 self-center px-16 py-1.5 mt-11 text-xs text-center text-fuchsia-500 whitespace-nowrap rounded-xl border border-fuchsia-500 border-solid bg-zinc-800">
         <span onClick={() => signOut({ callbackUrl: '/' })} className="my-auto">
           Wyloguj
@@ -162,18 +201,18 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         toggleModal={toggleModal}
         setToggleModal={setToggleModal}
         title={modalTitle}
-        className='w-[70%]'
+        className="w-[70%]"
       >
-        <div className='flex flex-col gap-5 mt-20 w-[80%]'>
-        {modalMode === 'history' &&
-          history?.map((historyElement, index) => (
-            <HistoryCard
-              key={index}
-              historyElement={historyElement}
-              deleteHistoryElement={deleteHistoryElement}
-            />
-          ))}
-          </div>
+        <div className="flex flex-col gap-5 mt-20 w-[80%]">
+          {modalMode === 'history' &&
+            history?.map((historyElement, index) => (
+              <HistoryCard
+                key={index}
+                historyElement={historyElement}
+                deleteHistoryElement={deleteHistoryElement}
+              />
+            ))}
+        </div>
       </Modal>
     </div>
   );
