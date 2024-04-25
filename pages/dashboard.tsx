@@ -24,7 +24,6 @@ import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 
@@ -37,8 +36,11 @@ const Dashboard = ({
   history,
   fetchedProjects,
   fetchedCompetitions,
-  user
+  user,
+  session
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
+  console?.log(session);
+  console?.log(user);
   const { competitions } = useSelector(
     (state: RootState) => state.competitions
   );
@@ -444,7 +446,8 @@ export const getServerSideProps = async ({ req }: NextPageContext) => {
       history,
       fetchedProjects,
       fetchedCompetitions,
-      user
+      user,
+      session
     }
   };
 };
