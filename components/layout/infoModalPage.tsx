@@ -1,26 +1,66 @@
 import { Project } from '@/lib/api/project';
 import { ModalType } from './modal';
-import { UseFormHandleSubmit, UseFormRegister } from 'react-hook-form';
-import { useState } from 'react';
+import {
+  UseFormGetValues,
+  UseFormHandleSubmit,
+  UseFormRegister,
+  UseFormReset
+} from 'react-hook-form';
+import { ChangeEvent, MouseEvent, useRef, useState } from 'react';
 import Button from './button';
+import RoundButton from './roundButton';
+import { PlusIcon } from '@heroicons/react/solid';
+import { BounceLoader } from 'react-spinners';
 
 interface InfoModalPageProps {
   type: ModalType;
-  project: Project;
   register: UseFormRegister<Project>;
   submitHandler: () => void;
   handleSubmit: UseFormHandleSubmit<Project, undefined>;
+  setFile: (file: File) => void;
+  loading: boolean;
+  getValues: UseFormGetValues<Project>;
+  reset: UseFormReset<Project>;
+  edit: boolean,
+  setEdit: (state: boolean) => void;
 }
 
 const InfoModalPage = ({
   type,
-  project,
   register,
   submitHandler,
-  handleSubmit
+  handleSubmit,
+  setFile,
+  loading,
+  getValues,
+  reset,
+  edit,
+  setEdit
 }: InfoModalPageProps) => {
   const addMode = type?.toLowerCase()?.includes('add');
-  const [edit, setEdit] = useState(addMode);
+  const [image, setImage] = useState<string>();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const openFileDialog = (
+    e: MouseEvent<HTMLButtonElement, globalThis.MouseEvent>
+  ) => {
+    e?.preventDefault();
+    inputRef.current?.click();
+  };
+
+  const toggleEditor = () => {
+    edit && reset();
+    setEdit(!edit);
+    setImage(undefined);
+  };
+
+  const loadImage = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e?.target?.files) {
+      const imageURL = URL.createObjectURL(e?.target?.files[0]);
+      setImage(imageURL);
+      setFile(e?.target?.files[0]);
+    }
+  };
 
   return (
     <form
@@ -34,10 +74,10 @@ const InfoModalPage = ({
         {!addMode && (
           <button
             type="button"
-            onClick={() => setEdit(!edit)}
+            onClick={() => toggleEditor()}
             className="my-auto underline text-fuchsia-500"
           >
-            Edytuj
+            {edit ? 'Zakończ edycję' : 'Edytuj'}
           </button>
         )}
       </div>
@@ -55,19 +95,55 @@ const InfoModalPage = ({
         {...register('industry')}
         className="flex justify-center items-start p-2 text-md text-white rounded-xl bg-neutral-700 w-full border-none"
       />
-      <h3 className="mt-7 text-white max-md:max-w-full">Ikona</h3>
-      <div className="flex gap-5 justify-between mt-6 text-xl text-fuchsia-500 whitespace-nowrap w-20 h-20">
-        <img
-          src={project?.image}
-          alt="Course icon"
-          className="rounded-full border border-fuchsia-500 border-solid"
-        />
+      <div className="flex flex-row justify-between items-center">
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-row gap-5">
+            <h3 className="text-white max-md:max-w-full items-center">Ikona</h3>
+            {edit && (
+              <button
+                type="button"
+                onClick={(e) => openFileDialog(e)}
+                className="underline text-fuchsia-500"
+              >
+                Prześlij
+              </button>
+            )}
+          </div>
+          <div className="flex gap-5 justify-between text-xl text-fuchsia-500 whitespace-nowrap w-20 h-20">
+            {!image && addMode && (
+              <RoundButton
+                onClick={(e) => openFileDialog(e)}
+                className="bg-fuchsia-800 w-14 h-14"
+                type="button"
+              >
+                <PlusIcon width={20} />
+              </RoundButton>
+            )}
+            {(image ?? getValues('image')) && (
+              <img
+                src={image ?? getValues('image')}
+                alt="Course icon"
+                className="rounded-full border border-fuchsia-500 border-solid"
+              />
+            )}
+          </div>
+          <input
+            type="file"
+            className="hidden"
+            ref={inputRef}
+            onChange={(e) => loadImage(e)}
+          />
+        </div>
+        {edit && (
+          <Button
+            type="submit"
+            disabled={loading}
+            className="bg-fuchsia-800 w-fit"
+          >
+            {loading ? <BounceLoader color="white" size={20} /> : 'Wyślij'}
+          </Button>
+        )}
       </div>
-      {edit && (
-        <Button type="submit" className="bg-fuchsia-800 w-fit">
-          Wyślij
-        </Button>
-      )}
     </form>
   );
 };

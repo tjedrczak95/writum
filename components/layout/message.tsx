@@ -1,9 +1,10 @@
 import { useSession } from "next-auth/react";
 import Avatar from "./avatar";
 import Logo from "../icons/logo";
+import { ReactNode } from "react";
 
 export interface MessageProps {
-    message: string;
+    message: string | ReactNode;
     type: 'question' | 'response';
   }
   

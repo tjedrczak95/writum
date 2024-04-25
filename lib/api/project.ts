@@ -74,14 +74,22 @@ export async function updateProject({
 }
 
 export async function createProject(
-  project: Project
+  project: Partial<Project>
 ): Promise<InsertOneResult | null> {
   const client = await clientPromise;
+  const newProject = 
+  { 
+    image: project?.image,
+    industry: project?.industry,
+    name: project?.name,
+    type: project?.type,
+    userId: project?.userId
+  }
   try {
     const collection = client.db('writumdb').collection('projects');
-    const result = await collection?.insertOne([{ $set: { ...project } }]);
+    const result = await collection?.insertOne({ ...newProject });
     if (!result?.insertedId) {
-      console.error('No documents updated!');
+      console.error('No documents created!');
       return null;
     } else {
       return result;
@@ -100,7 +108,7 @@ export async function deleteProject(
     const query = { _id: { $eq: new BSON.ObjectId(_id) } };
     const result = await collection?.deleteOne(query);
     if (!result?.deletedCount) {
-      console.error('No documents updated!');
+      console.error('No documents deleted!');
       return null;
     } else {
       return result;

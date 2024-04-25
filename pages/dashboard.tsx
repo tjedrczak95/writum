@@ -22,7 +22,9 @@ import { ObjectId } from 'bson';
 import { InferGetServerSidePropsType, NextPageContext } from 'next';
 import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { toast } from 'react-toastify';
+
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 
@@ -35,8 +37,6 @@ const Dashboard = ({
   history,
   fetchedProjects,
   fetchedCompetitions,
-  fetchedActiveCompetition,
-  fetchedActiveProject,
   user
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const { competitions } = useSelector(
@@ -44,11 +44,9 @@ const Dashboard = ({
   );
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const [activeCompetition, setActiveCompetition] = useState<Project | null>(
-    fetchedActiveCompetition
+    fetchedCompetitions && fetchedCompetitions[0]
   );
-  const [activeProject, setactiveProject] = useState<Project | null>(
-    fetchedActiveProject ?? null
-  );
+  const [activeProject, setactiveProject] = useState<Project | null>(fetchedProjects && fetchedProjects[0]);
   const inputRef = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const [messages, setMessages] = useState<MessageProps[]>([]);
@@ -58,6 +56,7 @@ const Dashboard = ({
   const [currentChatHistory, setCurrentChatHistory] =
     useState<ChatHistoryResponse | null>(null);
   const [message, setMessage] = useState<MessageProps>();
+  const [loadingResponse, setLoadingResponse] = useState<boolean>(false);
   const [sended, setSended] = useState<boolean>(false);
   const [activeProjectID, setActiveProjectID] = useState<string | ObjectId>(
     user?.settings?.activeProject ?? ''
@@ -80,7 +79,6 @@ const Dashboard = ({
   const openChooseProject = () => {
     setModalType('chooseProject');
     setModalTitle('Wybierz projekt');
-    console?.log(projects);
     setToggleModal(true);
   };
 
@@ -114,6 +112,7 @@ const Dashboard = ({
       (project: Project) => project?._id === _id
     );
     setactiveProject(newActiveProject ?? null);
+    await newChat();
     setToggleModal(!toggleModal);
   };
 
@@ -123,6 +122,7 @@ const Dashboard = ({
       (competition: Project) => competition?._id === _id
     );
     setActiveCompetition(newActiveCompetition ?? null);
+    await newChat();
     setToggleModal(!toggleModal);
   };
   const sendMessage = async () => {
@@ -134,6 +134,7 @@ const Dashboard = ({
     setMessage(newMessage);
     setSended(true);
     setValue('');
+    setLoadingResponse(true);
     const result = await fetch('/api/query', {
       method: 'POST',
       headers: {
@@ -150,9 +151,15 @@ const Dashboard = ({
         message: response?.payload?.result?.response ?? '',
         type: 'response'
       };
+      setLoadingResponse(false);
       setMessage(newMessage);
       setSended(true);
       setCurrentChatHistory(response?.payload?.chatHistory);
+    }
+    else 
+    {
+      toast?.error('Wystąpił błąd');
+      setLoadingResponse(false);
     }
   };
 
@@ -204,7 +211,7 @@ const Dashboard = ({
     fetchedCompetitions !== competitions &&
       fetchedCompetitions &&
       dispatch(setCompetitions(fetchedCompetitions));
-  }, [competitions, dispatch, projects, fetchedProjects, fetchedCompetitions]);
+  }, []);
 
   const exampleData = [
     {
@@ -225,7 +232,7 @@ const Dashboard = ({
   ];
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
-      <Panel history={userHistory} openChooseProject={openChooseProject} />
+      <Panel history={userHistory} openChooseProject={openChooseProject} activeProject={activeProject} />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
           <div className="flex flex-row w-full">
@@ -271,7 +278,7 @@ const Dashboard = ({
             ))}
           </div>
         </div>
-        <Chat messages={messages} />
+        <Chat messages={messages} loadingResponse={loadingResponse} />
         <div className="flex flex-col items-end justify-end w-full gap-3">
           <Button
             onClick={newChat}
@@ -309,7 +316,6 @@ const Dashboard = ({
         {modalType === 'project' && projects && (
           <ProjectSettings
             type={modalType}
-            projects={projects}
             activeProjectId={activeProjectID}
             setActiveProjectID={setActiveProjectID}
           />
@@ -317,7 +323,6 @@ const Dashboard = ({
         {modalType === 'competition' && competitions && (
           <ProjectSettings
             type={modalType}
-            projects={competitions}
             activeProjectId={activeCompetitionID}
             setActiveProjectID={setActiveCompetitionID}
           />
@@ -326,12 +331,14 @@ const Dashboard = ({
           <ProjectSettings
             type={modalType}
             setActiveProjectID={setActiveCompetitionID}
+            setToggleModal={setToggleModal}
           />
         )}
         {modalType === 'addProject' && (
           <ProjectSettings
             type={modalType}
             setActiveProjectID={setActiveCompetitionID}
+            setToggleModal={setToggleModal}
           />
         )}
         {modalType === 'chooseCompetition' && competitions && (
@@ -378,30 +385,18 @@ export const getServerSideProps = async ({ req }: NextPageContext) => {
   const allProjects = await getUserProjects(user?.id ?? '');
   const fetchedProjects = allProjects?.filter(
     (project: Project) => project?.type === 'project'
-  );
-  console?.log(fetchedProjects);
+  ) ?? null;
   const fetchedCompetitions =
     allProjects &&
     allProjects?.filter(
       (competition: Project) => competition?.type === 'competition'
     );
-  const fetchedActiveCompetition =
-    fetchedCompetitions?.find(
-      (competition: Project) =>
-        competition?._id === user?.settings?.activeCompetition
-    ) ?? null;
-  const fetchedActiveProject =
-    fetchedProjects?.find(
-      (project: Project) => project?._id === user?.settings?.activeProject
-    ) ?? null;
 
   return {
     props: {
       history,
       fetchedProjects,
       fetchedCompetitions,
-      fetchedActiveCompetition,
-      fetchedActiveProject,
       user
     }
   };

@@ -8,6 +8,11 @@ import CompetitionCard from './competitionCard';
 import { useForm } from 'react-hook-form';
 import { ObjectId } from 'bson';
 import { useSession } from 'next-auth/react';
+import { toast } from 'react-toastify';
+import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import { RootState } from '@/lib/store';
+import { setProjects } from 'src/redux/slice/projectsSlice';
+import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 
 interface FileItemProps {
   fileName: string;
@@ -43,40 +48,96 @@ const MenuElementsDefault: MenuElement[] = [
 
 interface ProjectSettingsProps {
   type: ModalType;
-  projects?: Project[];
   activeProjectId?: string | ObjectId;
   setActiveProjectID: (_id: string | ObjectId) => void;
+  setToggleModal?: (toggle: boolean) => void;
 }
 
 const ProjectSettings = ({
   type,
-  projects,
   activeProjectId,
-  setActiveProjectID
+  setActiveProjectID,
+  setToggleModal
 }: ProjectSettingsProps) => {
   const isCompetition = type?.toLowerCase()?.includes('competition');
+  const { projects } = useAppSelector((state: RootState) => state?.projects);
+  const { competitions } = useAppSelector(
+    (state: RootState) => state?.competitions
+  );
   const addMode = type?.toLowerCase()?.includes('add');
+  const dispatch = useAppDispatch();
+  const [file, setFile] = useState<File>();
+  const [edit, setEdit] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
   const user: any = session?.user;
-  const currentProject = projects?.find(
+  const currentProject = (isCompetition ? competitions : projects)?.find(
     (project: Project) => project?._id === activeProjectId
   );
 
-  const { register, handleSubmit, getValues, setValue } = useForm<Project>({
-    defaultValues: {
-      _id: currentProject?._id,
-      image: currentProject?.image,
-      industry: currentProject?.industry,
-      name: currentProject?.name,
-      type: currentProject?.type,
-      userId: currentProject?.userId
-    }
-  });
-
+  const { register, handleSubmit, getValues, setValue, reset } =
+    useForm<Project>({
+      defaultValues: {
+        _id: currentProject?._id,
+        image: currentProject?.image,
+        industry: currentProject?.industry,
+        name: currentProject?.name,
+        type: currentProject?.type,
+        userId: currentProject?.userId
+      }
+    });
   const submitHandler = async () => {
+    setLoading(true);
     const formData = { ...getValues() };
+    let newFileURL = '';
+    if (file) {
+      const response = await fetch('/api/files', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ filename: file.name, contentType: file.type })
+      });
+
+      if (response.ok) {
+        const { url, fields } = await response.json();
+
+        const formData = new FormData();
+        Object.entries(fields).forEach(([key, value]) => {
+          formData.append(key, value as string);
+        });
+        formData.append('file', file);
+
+        const uploadResponse = await fetch(url, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (uploadResponse.ok) {
+          newFileURL = url + file?.name;
+          setValue('image', newFileURL);
+        } else {
+          console.error('S3 Upload Error:', uploadResponse);
+          toast.error('Upload failed.');
+          setLoading(false);
+          reset();
+          return;
+        }
+      } else {
+        toast.error('Failed to get pre-signed URL.');
+        setLoading(false);
+        reset();
+        return;
+      }
+    }
+    if (addMode) {
+      formData.type =
+        type?.substring(2) === 'project' ? 'project' : 'competition';
+      formData.userId = user?.id;
+    }
+    formData.image = newFileURL ?? formData?.image;
     const result = await fetch('/api/project', {
-      method: 'PATCH',
+      method: addMode ? 'POST' : 'PATCH',
       headers: {
         'Content-Type': 'application/json'
       },
@@ -85,17 +146,44 @@ const ProjectSettings = ({
         userId: user?.id
       })
     });
+    if (result.ok) {
+      let newObjectArray = isCompetition ? [...competitions] : [...projects];
+      addMode ? newObjectArray.push(formData) : newObjectArray[newObjectArray?.findIndex((project: Project) => project?._id === formData?._id)] = formData;
+      if (newObjectArray?.length === 1) {
+      }
+
+      dispatch(
+        isCompetition
+          ? setCompetitions(newObjectArray)
+          : setProjects(newObjectArray)
+      );
+      setToggleModal && setToggleModal(false);
+      setLoading(false);
+      reset(formData);
+      setEdit(false);
+      toast?.success(
+        `Pomyślnie ${addMode ? 'dodano' : 'edytowano'} ${
+          isCompetition ? 'konkurs' : 'projekt'
+        }`
+      );
+    } else {
+      reset();
+      setToggleModal && setToggleModal(false);
+      setLoading(false);
+      toast?.error(`Wystąpił błąd`);
+    }
   };
 
   const setActiveProject = (_id: string | ObjectId) => {
     setActiveProjectID(_id);
-    let newProject = projects?.find((project: Project) => project?._id === _id);
+    let newProject = (isCompetition ? competitions : projects)?.find(
+      (project: Project) => project?._id === _id
+    );
     if (newProject) {
       setValue('_id', newProject?._id);
       setValue('image', newProject?.image);
       setValue('industry', newProject?.industry);
       setValue('name', newProject?.name);
-      setValue('type', newProject?.type);
       setValue('type', newProject?.type);
       setValue('userId', newProject?.userId);
     }
@@ -141,14 +229,16 @@ const ProjectSettings = ({
                   Dodane {isCompetition ? 'konkursy' : 'projekty'}
                 </h3>
                 <div className="flex flex-col gap-5">
-                  {projects?.map((project: Project, key: number) => (
-                    <CompetitionCard
-                      project={project}
-                      key={key}
-                      active={project?._id === activeProjectId}
-                      setActiveProject={setActiveProject}
-                    />
-                  ))}
+                  {(isCompetition ? competitions : projects)?.map(
+                    (project: Project, key: number) => (
+                      <CompetitionCard
+                        project={project}
+                        key={key}
+                        active={project?._id === activeProjectId}
+                        setActiveProject={setActiveProject}
+                      />
+                    )
+                  )}
                 </div>
               </>
             )}
@@ -159,10 +249,15 @@ const ProjectSettings = ({
         {(currentProject || addMode) && (
           <InfoModalPage
             type={type}
-            project={getValues()}
             register={register}
             submitHandler={submitHandler}
             handleSubmit={handleSubmit}
+            setFile={setFile}
+            loading={loading}
+            getValues={getValues}
+            reset={reset}
+            edit={edit}
+            setEdit={setEdit}
           />
         )}
       </div>

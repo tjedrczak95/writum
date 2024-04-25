@@ -6,14 +6,16 @@ import { useRef, useState } from 'react';
 import Modal from './modal';
 import { HistoryProps } from '@/lib/api/history';
 import Button from './button';
+import { Project } from '@/lib/api/project';
 
 interface PanelProps {
   history: HistoryProps[] | null;
   openChooseProject: () => void;
+  activeProject: Project | null;
 
 }
 
-const Panel = ({ history, openChooseProject }: PanelProps) => {
+const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
@@ -95,14 +97,15 @@ const Panel = ({ history, openChooseProject }: PanelProps) => {
         </Button>
       </section>
       <section className="flex gap-5 justify-between mt-4 w-full text-white whitespace-nowrap">
-        <div className="flex gap-5 text-sm">
+        {activeProject && <div className="flex gap-5 text-sm">
           <img
-            src="https://cdn.builder.io/api/v1/image/assets/TEMP/52dd3a789fa049aa4bc99aa25b8e47680cec2e42b7d35be097fece04f50e0fb7?apiKey=964985196df6459492ace022ab7dffbe&"
+            src={activeProject?.image}
             alt=""
             className="shrink-0 rounded-full border border-fuchsia-500 border-solid aspect-square w-[34px]"
           />
-          <div className="my-auto">Staromiejska</div>
+          <div className="my-auto">{activeProject?.name}</div>
         </div>
+}
       </section>
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">

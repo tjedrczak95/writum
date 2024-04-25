@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { twMerge } from 'tailwind-merge';
 
-interface ButtonProps {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>{
   children: React.ReactNode;
   className?: string;
   onClick?: React.MouseEventHandler<HTMLButtonElement> | undefined;
