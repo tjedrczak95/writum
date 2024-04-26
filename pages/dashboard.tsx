@@ -19,7 +19,11 @@ import {
   UserIcon
 } from '@heroicons/react/solid';
 import { ObjectId } from 'bson';
-import { GetServerSideProps, InferGetServerSidePropsType, NextPageContext } from 'next';
+import {
+  GetServerSideProps,
+  InferGetServerSidePropsType,
+  NextPageContext
+} from 'next';
 import { getServerSession } from 'next-auth';
 import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
@@ -27,8 +31,7 @@ import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
-import { authOptions } from "pages/api/auth/[...nextauth]"
-
+import { authOptions } from 'pages/api/auth/[...nextauth]';
 
 interface ChatHistoryResponse {
   messages: Message[];
