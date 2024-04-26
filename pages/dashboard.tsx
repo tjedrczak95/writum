@@ -19,13 +19,16 @@ import {
   UserIcon
 } from '@heroicons/react/solid';
 import { ObjectId } from 'bson';
-import { InferGetServerSidePropsType, NextPageContext } from 'next';
+import { GetServerSideProps, InferGetServerSidePropsType, NextPageContext } from 'next';
+import { getServerSession } from 'next-auth';
 import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
+import { authOptions } from "pages/api/auth/[...nextauth]"
+
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -427,8 +430,10 @@ const Dashboard = ({
   );
 };
 
-export const getServerSideProps = async ({ req }: NextPageContext) => {
-  const session = await getSession({ req });
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  const session = await getServerSession(context.req, context.res, authOptions);
+  console?.log(session);
+  console?.log(session?.user);
   const user = await getUser(session?.user?.email ?? '');
   const history = await getUserHistory(user?.id ?? '');
   const allProjects = await getUserProjects(user?.id ?? '');

@@ -8,12 +8,12 @@ import 'react-toastify/dist/ReactToastify.css';
 
 export default function MyApp({
   Component,
-  pageProps: { session, ...pageProps }
+  pageProps
 }: AppProps) {
   return (
     <>
     <StoreProvider>
-      <SessionProvider session={session}>
+      <SessionProvider session={pageProps?.session}>
         <Layout {...pageProps}>
           <Component {...pageProps} />
 
