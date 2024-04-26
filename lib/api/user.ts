@@ -48,7 +48,7 @@ Et vivamus lorem pulvinar nascetur non. Pulvinar a sed platea rhoncus ac mauris 
 
 export async function getUser(email: string): Promise<UserProps | null> {
   const client = await clientPromise;
-  const collection = client.db('myFirstDatabase').collection('users');
+  const collection = client.db('writumdb').collection('users');
   const results = await collection.findOne<UserProps>({ email });
   if (results) {
     return {
@@ -224,7 +224,7 @@ export const updateUser = async ({
     username: username,
     verified: verified
   };
-  const collection = client.db('myFirstDatabase').collection('users');
+  const collection = client.db('writumdb').collection('users');
   const query = { _id: { $eq: new BSON.ObjectId(_id ?? '') } };
   const result = await collection.updateOne(query, [{ $set: { ...newUser } }]);
   return result;
