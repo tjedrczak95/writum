@@ -45,8 +45,6 @@ const Dashboard = ({
   user,
   session
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
-  console?.log(session);
-  console?.log(user);
   const { competitions } = useSelector(
     (state: RootState) => state.competitions
   );
@@ -138,7 +136,6 @@ const Dashboard = ({
       })
     });
     if (result?.ok) {
-      console?.log(_id);
       toast.success('Pomyślnie usunięto');
       dispatch(
         type === 'project'
@@ -202,7 +199,6 @@ const Dashboard = ({
   };
 
   const newChat = async () => {
-    console?.log('aa');
     setMessage(undefined);
     setSended(true);
     let newHistoryEntry: HistoryProps;
@@ -215,19 +211,20 @@ const Dashboard = ({
       };
       newHistory?.push(newHistoryEntry);
       setUserHistory(newHistory);
+
+      const result = await fetch('/api/history', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chatHistory: currentChatHistory,
+          userId: user?.id,
+          data: new Date().getMilliseconds().toString()
+        })
+      });
+      setCurrentChatHistory(null);
     }
-    const result = await fetch('/api/history', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        chatHistory: currentChatHistory,
-        userId: user?.id,
-        data: new Date().getMilliseconds().toString()
-      })
-    });
-    setCurrentChatHistory(null);
   };
 
   useEffect(() => {
@@ -435,8 +432,6 @@ const Dashboard = ({
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const session = await getServerSession(context.req, context.res, authOptions);
-  console?.log(session);
-  console?.log(session?.user);
   const user = await getUser(session?.user?.email ?? '');
   const history = await getUserHistory(user?.id ?? '');
   const allProjects = await getUserProjects(user?.id ?? '');
