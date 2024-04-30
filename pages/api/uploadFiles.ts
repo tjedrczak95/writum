@@ -16,7 +16,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const targetPath = path.join(process.cwd(), `/tmp/`);
+  const targetPath = `/tmp/`;
   let status = 200,
     resultBody = { status: 'ok', message: 'Pliki wczytano pomyślnie!' };
 
@@ -35,11 +35,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       });
     }
   ).catch((e) => {
-    status = 500;
-    resultBody = {
-      status: 'fail',
-      message: 'Upload error'
-    };
+    (status = 500),
+      (resultBody = {
+        status: 'fail',
+        message: 'Upload error'
+      });
   });
 
   if (files?.length) {
@@ -53,7 +53,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      await fs.rename(tempPath, targetPath + file[1].originalFilename);
+      await fs
+        .rename(tempPath, targetPath + file[1].originalFilename)
+        ?.catch((err) => {
+          status = 500;
+          resultBody = {
+            status: 'fail',
+            message: err
+          };
+        });
     }
   }
   res.status(status).json(resultBody);

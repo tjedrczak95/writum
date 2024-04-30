@@ -93,7 +93,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       return;
     } else {
       toast.success(body?.message);
-      const response = await fetch('/api/readTempDirectory', {
+      const response = await fetch('/api/uploadFiles', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -186,12 +186,12 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       {files?.map((file, index) => (
         <FileCard key={index} file={file} deleteFile={deleteFile} />
       ))}
-        <Button
-          className="rounded-2xl mr-3 bg-fuchsia-800 h-11 mt-5"
-          onClick={openFileDialog}
-        >
-          {activeProject?.documentIds ? 'Naucz od nowa' : 'Prześlij pliki'}
-        </Button>
+      <Button
+        className="rounded-2xl mr-3 bg-fuchsia-800 h-11 mt-5"
+        onClick={openFileDialog}
+      >
+        {activeProject?.documentIds ? 'Naucz od nowa' : 'Prześlij pliki'}
+      </Button>
       <button className="flex gap-3 self-center px-16 py-1.5 mt-11 text-xs text-center text-fuchsia-500 whitespace-nowrap rounded-xl border border-fuchsia-500 border-solid bg-zinc-800">
         <span onClick={() => signOut({ callbackUrl: '/' })} className="my-auto">
           Wyloguj
