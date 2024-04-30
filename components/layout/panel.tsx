@@ -79,7 +79,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       });
 
     /* Send request to our api route */
-    const response = await fetch('/api/readDirectory', {
+    const response = await fetch('/api/uploadFiles', {
       method: 'POST',
       body: formData
     });
@@ -93,7 +93,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       return;
     } else {
       toast.success(body?.message);
-      const response = await fetch('/api/uploadFiles', {
+      const response = await fetch('/api/readTempDirectory', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
