@@ -12,6 +12,7 @@ import {
 import { MongoClient } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { Project, updateProject } from '@/lib/api/project';
+import { json } from 'stream/consumers';
 
 interface Input {
   project: Project;
@@ -68,7 +69,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       );
     });
   } catch (err) {
-    res.status(500).json(JSON?.stringify(err));
+    status = 500;
+    resultBody = { message: JSON.stringify(err), status: 'fail' };
+    res.status(status).json(resultBody);
   }
 };
 
