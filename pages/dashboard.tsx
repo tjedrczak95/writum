@@ -194,7 +194,6 @@ const Dashboard = ({
   };
 
   const newChat = async () => {
-    console?.log('aa');
     setMessage(undefined);
     setSended(true);
     let newHistoryEntry: HistoryProps;

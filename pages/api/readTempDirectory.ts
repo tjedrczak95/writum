@@ -22,7 +22,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const targetPath = path.join(process.cwd(), `/tmp/`);
+  const targetPath = `/tmp/`;
   let filePatchs: string[] = fss.readdirSync(targetPath);
   const { project }: Input = req.body;
   const documentIds: string[] = [];
