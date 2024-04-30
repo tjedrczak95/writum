@@ -32,8 +32,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       message: 'Pomyślnie wgrano pliki do bazy danych'
     };
   try {
-    // const reader = new SimpleDirectoryReader();
-    // const documents = await reader?.loadData(targetPath);
     const readerLLama = new LlamaParseReader();
     const mongodb_client: MongoClient = await clientPromise;
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
@@ -70,7 +68,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       );
     });
   } catch (err) {
-    res.status(500).json(err);
+    res.status(500).json(JSON?.stringify(err));
   }
 };
 
