@@ -59,6 +59,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         };
         await updateProject(newProjectObject);
         fss.rmSync(targetPath, { recursive: true, force: true });
+        res.status(status).json(resultBody);
       }
       const vector_store_index = await VectorStoreIndex.fromDocuments(
         documentsLama,
@@ -68,7 +69,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       );
     });
-    res.status(status).json(resultBody);
   } catch (err) {
     res.status(500).json(err);
   }
