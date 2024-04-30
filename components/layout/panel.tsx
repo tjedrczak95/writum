@@ -106,6 +106,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         status: 'ok' | 'fail';
         message: string;
       };
+      console?.log(updateResponse);
       if (updateResponse?.status === 'fail') {
         toast.error(updateResponse?.message);
         return;

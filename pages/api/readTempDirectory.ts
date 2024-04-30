@@ -70,7 +70,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   } catch (err) {
     status = 500;
-    resultBody = { message: JSON.stringify(err), status: 'fail' };
+    resultBody = { message: "error", status: 'fail' };
     res.status(status).json(resultBody);
   }
 };
