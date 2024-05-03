@@ -2,7 +2,6 @@ import { ReactNode, Suspense, useState } from 'react';
 import SettingButton from './settingButton';
 import { DocumentIcon, InformationCircleIcon } from '@heroicons/react/outline';
 import InfoModalPage from './infoModalPage';
-import { ModalType } from './modal';
 import { Project } from '@/lib/api/project';
 import CompetitionCard from './competitionCard';
 import { useForm } from 'react-hook-form';
@@ -13,6 +12,8 @@ import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { RootState } from '@/lib/store';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
+import { Avatar } from 'flowbite-react';
+import { ModalType } from './settingsModal';
 
 interface FileItemProps {
   fileName: string;
@@ -195,8 +196,8 @@ const ProjectSettings = ({
         <div className="flex gap-5 max-md:flex-col max-md:gap-0">
           <nav className="flex flex-col w-fit max-md:ml-0">
             <div className="flex shrink gap-2.5 self-end text-2xl basis-auto grow-0 mb-12">
-              <img
-                src="https://cdn.builder.io/api/v1/image/assets/TEMP/586b9cd310a396658ea38ae05b813dce097b85dec651351e10c210e90b1416b1?apiKey=964985196df6459492ace022ab7dffbe&"
+              <Avatar
+                img="https://cdn.builder.io/api/v1/image/assets/TEMP/586b9cd310a396658ea38ae05b813dce097b85dec651351e10c210e90b1416b1?apiKey=964985196df6459492ace022ab7dffbe&"
                 alt="Settings icon"
                 className="shrink-0 aspect-square w-[52px]"
               />

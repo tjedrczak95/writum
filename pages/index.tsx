@@ -1,7 +1,5 @@
 import { GetStaticProps } from 'next';
-import {
-  UserProps,
-} from '@/lib/api/user';
+import { UserProps } from '@/lib/api/user';
 import { defaultMetaProps } from '@/components/layout/meta';
 import Image from 'next/image';
 import MainImage from './../public/assets/image 270.png';
@@ -33,11 +31,11 @@ export default function Home({ user }: { user: UserProps }) {
                     ? router?.push('/dashboard')
                     : signIn('google', { callbackUrl: '/dashboard' })
                 }
-                className="grow justify-center px-12 text-white whitespace-nowrap bg-fuchsia-900 rounded-[30px] w-fit max-md:px-5"
+                className="justify-center grow text-white whitespace-nowrap bg-fuchsia-900 rounded-full w-fit"
               >
                 Zaczynamy
               </Button>
-              <Button className="grow justify-center px-7 text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-[30px] w-fit max-md:px-5">
+              <Button className="justify-center grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-fit">
                 Uzyskaj dostęp
               </Button>
             </div>
@@ -47,7 +45,7 @@ export default function Home({ user }: { user: UserProps }) {
           <Image
             alt=""
             src={MainImage?.src}
-            className="grow w-full aspect-[0.85] max-md:mt-4 max-md:max-w-full"
+            className="grow w-full max-md:mt-4 max-md:max-w-full"
             width={760}
             height={861}
           />
@@ -60,7 +58,7 @@ export default function Home({ user }: { user: UserProps }) {
 export const getStaticProps: GetStaticProps = async () => {
   return {
     props: {
-      meta: defaultMetaProps,
+      meta: defaultMetaProps
     },
     revalidate: 10
   };

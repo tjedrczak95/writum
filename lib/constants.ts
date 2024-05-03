@@ -1,1 +1,2 @@
 export const PAGINATION_LIMIT = 40;
+export const HISTORY_MESSAGE_DISPLAY_LIMIT = 125;

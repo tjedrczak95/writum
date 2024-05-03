@@ -44,30 +44,43 @@ export async function getUserHistory(
   }
 }
 
-export async function saveUserHistory(userId: string, history?: ChatHistory):Promise<InsertOneResult<Document>>{
+export async function saveUserHistory(
+  history: ChatHistory,
+  projectId: string,
+  userId: string
+): Promise<InsertOneResult<Document>> {
   const client = await clientPromise;
   let newHistory = {
     ...history,
     userId: userId,
+    projectId: projectId,
     date: new Date().toISOString()
   };
-    const collection = client.db('writumdb').collection('chatHistory');
-    const result = await collection?.insertOne(newHistory);
-    return result;
+  const collection = client.db('writumdb').collection('chatHistory');
+  const result = await collection?.insertOne(newHistory);
+  return result;
 }
 
-export async function deleteHistoryEntry(_id: string): Promise<DeleteResult | any>{
+export async function deleteHistoryEntry(
+  _id: string
+): Promise<DeleteResult | any> {
   const client = await clientPromise;
-    const collection = client.db('writumdb').collection('chatHistory');
-    const query = { _id: { $eq: new ObjectId(_id) } };
-    const result = await collection?.deleteOne(query)?.catch((err) => console?.log(err));
-    return result;
+  const collection = client.db('writumdb').collection('chatHistory');
+  const query = { _id: { $eq: new ObjectId(_id) } };
+  const result = await collection
+    ?.deleteOne(query)
+    ?.catch((err) => console?.log(err));
+  return result;
 }
 
-export async function deleteUserHistory(userId: string): Promise<DeleteResult | any>{
+export async function deleteUserHistory(
+  userId: string
+): Promise<DeleteResult | any> {
   const client = await clientPromise;
-    const collection = client.db('writumdb').collection('chatHistory');
-    const query = { userId: { $eq: userId } };
-    const result = await collection?.deleteMany(query)?.catch((err) => console?.log(err));
-    return result;
+  const collection = client.db('writumdb').collection('chatHistory');
+  const query = { userId: { $eq: userId } };
+  const result = await collection
+    ?.deleteMany(query)
+    ?.catch((err) => console?.log(err));
+  return result;
 }

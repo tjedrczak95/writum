@@ -1,4 +1,4 @@
-import { ModalType } from '@/components/layout/modal';
+import { ModalType } from '@/components/layout/settingsModal';
 import clientPromise from '@/lib/mongodb';
 import { BSON, ObjectId } from 'bson';
 import { DeleteResult, InsertOneResult, UpdateResult } from 'mongodb';

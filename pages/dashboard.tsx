@@ -3,7 +3,6 @@ import Button from '@/components/layout/button';
 import Chat from '@/components/layout/chat';
 import CompetitionCard from '@/components/layout/competitionCard';
 import { MessageProps } from '@/components/layout/message';
-import Modal, { ModalType } from '@/components/layout/modal';
 import Panel from '@/components/layout/panel';
 import ProjectSettings from '@/components/layout/projectSettings';
 import RoundButton from '@/components/layout/roundButton';
@@ -19,19 +18,16 @@ import {
   UserIcon
 } from '@heroicons/react/solid';
 import { ObjectId } from 'bson';
-import {
-  GetServerSideProps,
-  InferGetServerSidePropsType,
-  NextPageContext
-} from 'next';
+import { GetServerSideProps, InferGetServerSidePropsType } from 'next';
 import { getServerSession } from 'next-auth';
-import { getSession } from 'next-auth/react';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 import { authOptions } from 'pages/api/auth/[...nextauth]';
+import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
+import { Modal } from 'flowbite-react';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -42,8 +38,7 @@ const Dashboard = ({
   history,
   fetchedProjects,
   fetchedCompetitions,
-  user,
-  session
+  user
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const { competitions } = useSelector(
     (state: RootState) => state.competitions
@@ -73,6 +68,7 @@ const Dashboard = ({
     string | ObjectId
   >(user?.settings?.activeCompetition ?? '');
   const [toggleModal, setToggleModal] = useState(false);
+  const [toggleSettingsModal, setToggleSettingsModal] = useState(false);
   const [modalTitle, setModalTitle] = useState<string>();
   const [modalType, setModalType] = useState<ModalType>('project');
   const [value, setValue] = useState('');
@@ -203,7 +199,7 @@ const Dashboard = ({
     setSended(true);
     let newHistoryEntry: HistoryProps;
     let newHistory = history;
-    if (currentChatHistory) {
+    if (currentChatHistory && activeProjectID) {
       newHistoryEntry = {
         ...currentChatHistory,
         date: new Date().toISOString(),
@@ -305,7 +301,7 @@ const Dashboard = ({
             </div>
 
             <div className="flex gap-2 px-5 h-20 py-4">
-              <RoundButton onClick={() => openProjectSettings()}>
+              <RoundButton onClick={() => setToggleSettingsModal(true)}>
                 <CogIcon width={20} height={20} color="#86198f" />
               </RoundButton>
               <RoundButton>
@@ -337,6 +333,7 @@ const Dashboard = ({
                 type="text"
                 ref={inputRef}
                 value={value}
+                onKeyDownCapture={(e) => e?.key === 'Enter' && sendMessage()}
                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   setValue(e.target?.value)
                 }
@@ -346,7 +343,7 @@ const Dashboard = ({
             </div>
             <button
               onClick={() => sendMessage()}
-              className="absolute right-0 inset-y-0 mr-6"
+              className="absolute right-0 inset-y-0 mr-6 rotate-45"
             >
               <PaperAirplaneIcon width={20} color="#86198f" />
             </button>
@@ -354,78 +351,88 @@ const Dashboard = ({
         </div>
       </div>
       <Modal
-        toggleModal={toggleModal}
-        setToggleModal={setToggleModal}
-        title={modalTitle}
+        show={toggleModal}
+        onClose={() => setToggleModal(false)}
+        size="6xl"
+        className="bg-zinc-800 bg-opacity-50"
       >
-        {modalType === 'project' && projects && (
-          <ProjectSettings
-            type={modalType}
-            activeProjectId={activeProjectID}
-            setActiveProjectID={setActiveProjectID}
-          />
-        )}
-        {modalType === 'competition' && competitions && (
-          <ProjectSettings
-            type={modalType}
-            activeProjectId={activeCompetitionID}
-            setActiveProjectID={setActiveCompetitionID}
-          />
-        )}
-        {modalType === 'addCompetition' && (
-          <ProjectSettings
-            type={modalType}
-            setActiveProjectID={setActiveCompetitionID}
-            setToggleModal={setToggleModal}
-          />
-        )}
-        {modalType === 'addProject' && (
-          <ProjectSettings
-            type={modalType}
-            setActiveProjectID={setActiveCompetitionID}
-            setToggleModal={setToggleModal}
-          />
-        )}
-        {modalType === 'chooseCompetition' && competitions && (
-          <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
-            {competitions?.map((competition, index) => (
-              <CompetitionCard
-                key={index}
-                project={competition}
-                active={activeCompetition?._id === competition?._id}
-                className="items-center justify-center h-14"
-                setActiveProject={changeActiveCompetiton}
-                deleteProject={deleteProject}
+        <Modal.Header className="bg-transparent border-0 absolute right-0" />
+        <Modal.Body className="bg-black rounded items-center justify-center flex">
+          <>
+            {modalType === 'project' && projects && (
+              <ProjectSettings
+                type={modalType}
+                activeProjectId={activeProjectID}
+                setActiveProjectID={setActiveProjectID}
               />
-            ))}
-            <Button
-              onClick={() => openAddCompetition()}
-              className="bg-fuchsia-800 w-full h-14"
-            >
-              <p>Dodaj nowy</p>
-            </Button>
-          </div>
-        )}
-        {modalType === 'chooseProject' && projects && (
-          <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
-            {projects?.map((project, index) => (
-              <CompetitionCard
-                key={index}
-                project={project}
-                active={activeProject?._id === project?._id}
-                className="items-center justify-center h-14"
-                setActiveProject={changeActiveProject}
+            )}
+            {modalType === 'competition' && competitions && (
+              <ProjectSettings
+                type={modalType}
+                activeProjectId={activeCompetitionID}
+                setActiveProjectID={setActiveCompetitionID}
               />
-            ))}
-            <Button
-              onClick={() => openAddProject()}
-              className="bg-fuchsia-800 w-full h-14"
-            >
-              <p>Dodaj nowy</p>
-            </Button>
-          </div>
-        )}
+            )}
+            {modalType === 'addCompetition' && (
+              <ProjectSettings
+                type={modalType}
+                setActiveProjectID={setActiveCompetitionID}
+                setToggleModal={setToggleModal}
+              />
+            )}
+            {modalType === 'addProject' && (
+              <ProjectSettings
+                type={modalType}
+                setActiveProjectID={setActiveProjectID}
+                setToggleModal={setToggleModal}
+              />
+            )}
+            {modalType === 'chooseCompetition' && competitions && (
+              <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+                {competitions?.map((competition, index) => (
+                  <CompetitionCard
+                    key={index}
+                    project={competition}
+                    active={activeCompetition?._id === competition?._id}
+                    className="items-center justify-center h-14"
+                    setActiveProject={changeActiveCompetiton}
+                    deleteProject={deleteProject}
+                  />
+                ))}
+                <Button
+                  onClick={() => openAddCompetition()}
+                  className="bg-fuchsia-800 w-full h-14"
+                >
+                  <p>Dodaj nowy</p>
+                </Button>
+              </div>
+            )}
+            {modalType === 'chooseProject' && projects && (
+              <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+                {projects?.map((project, index) => (
+                  <CompetitionCard
+                    key={index}
+                    project={project}
+                    active={activeProject?._id === project?._id}
+                    className="items-center justify-center h-14"
+                    setActiveProject={changeActiveProject}
+                  />
+                ))}
+                <Button
+                  onClick={() => openAddProject()}
+                  className="bg-fuchsia-800 w-full h-14"
+                >
+                  <p>Dodaj nowy</p>
+                </Button>
+              </div>
+            )}
+          </>
+        </Modal.Body>
       </Modal>
+      <SettingsModal
+        setToggleModal={setToggleSettingsModal}
+        toggleModal={toggleSettingsModal}
+      />
     </div>
   );
 };

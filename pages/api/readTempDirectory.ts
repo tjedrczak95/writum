@@ -49,6 +49,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       const documentsLama = await readerLLama?.loadData(targetPath + file);
       let llamaIds = documentsLama?.map((doc) => doc?.id_);
       documentIds.push(...llamaIds);
+      fss.rmSync(targetPath + file, { recursive: true, force: true });
       if (filePatchs?.length === index + 1) {
         console?.log(documentIds);
         console?.log(filePatchs?.length);
@@ -57,7 +58,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           documentIds: documentIds
         };
         await updateProject(newProjectObject);
-        // fss.rmSync(targetPath, { recursive: true, force: true });
         res.status(status).json(resultBody);
       }
       const vector_store_index = await VectorStoreIndex.fromDocuments(
@@ -70,7 +70,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   } catch (err) {
     status = 500;
-    resultBody = { message: "error", status: 'fail' };
+    resultBody = { message: 'error', status: 'fail' };
     res.status(status).json(resultBody);
   }
 };

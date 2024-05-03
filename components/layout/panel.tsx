@@ -3,11 +3,13 @@ import HistoryCard from '@/components/layout/historyCard';
 import { signOut, useSession } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRef, useState } from 'react';
-import Modal from './modal';
 import { HistoryProps } from '@/lib/api/history';
 import Button from './button';
 import { Project } from '@/lib/api/project';
 import { toast } from 'react-toastify';
+import { Modal } from 'flowbite-react';
+import { RootState } from '@/lib/store';
+import { useAppSelector } from '@/lib/hooks';
 
 interface PanelProps {
   history: HistoryProps[] | null;
@@ -17,6 +19,7 @@ interface PanelProps {
 
 const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
+  const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { data: session } = useSession();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
@@ -106,7 +109,6 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         status: 'ok' | 'fail';
         message: string;
       };
-      console?.log(updateResponse);
       if (updateResponse?.status === 'fail') {
         toast.error(updateResponse?.message);
         return;
@@ -130,12 +132,14 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       <hr className="shrink-0 mt-7 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-3.5 items-center">
         <h2 className="text-base text-fuchsia-900">Wybrane</h2>
-        <Button
-          onClick={() => openChooseProject()}
-          className="text-sm text-right text-fuchsia-500 underline"
-        >
-          Zmień projekt
-        </Button>
+        {projects && projects?.length > 0 && (
+          <Button
+            onClick={() => openChooseProject()}
+            className="text-sm text-right text-fuchsia-500 underline"
+          >
+            Zmień projekt
+          </Button>
+        )}
       </section>
       <section className="flex gap-5 justify-between mt-4 w-full text-white whitespace-nowrap">
         {activeProject && (
@@ -152,12 +156,14 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">
         <h2 className="text-base text-fuchsia-900">Historia</h2>
-        <button
-          className="text-sm text-right text-fuchsia-500 underline"
-          onClick={() => deleteAllHistory()}
-        >
-          Usuń wszystko
-        </button>
+        {history && history?.length > 0 && (
+          <button
+            className="text-sm text-right text-fuchsia-500 underline"
+            onClick={() => deleteAllHistory()}
+          >
+            Usuń wszystko
+          </button>
+        )}
       </section>
       {currentHistory?.slice(0, 2)?.map((historyElement, index) => (
         <HistoryCard
@@ -166,12 +172,14 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
           deleteHistoryElement={deleteHistoryElement}
         />
       ))}
-      <button
-        onClick={() => openHistory()}
-        className="self-center mt-5 text-xs text-center text-fuchsia-500 underline"
-      >
-        Pokaż wszystko
-      </button>
+      {history && history?.length > 0 && (
+        <button
+          onClick={() => openHistory()}
+          className="self-center mt-5 text-xs text-center text-fuchsia-500 underline"
+        >
+          Pokaż wszystko
+        </button>
+      )}
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5 whitespace-nowrap">
         <h2 className="text-base text-fuchsia-900">Nauczanie</h2>
@@ -199,21 +207,26 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         </span>
       </button>
       <Modal
-        toggleModal={toggleModal}
-        setToggleModal={setToggleModal}
+        show={toggleModal}
+        onClose={() => setToggleModal(false)}
         title={modalTitle}
-        className="w-[70%]"
-      >
-        <div className="flex flex-col gap-5 mt-20 w-[80%]">
-          {modalMode === 'history' &&
-            history?.map((historyElement, index) => (
-              <HistoryCard
-                key={index}
-                historyElement={historyElement}
-                deleteHistoryElement={deleteHistoryElement}
-              />
-            ))}
-        </div>
+        size="md"
+        className="bg-zinc-800 bg-opacity-50"
+        >
+        <Modal.Header className="bg-transparent absolute w-full right-0 border-0"></Modal.Header>
+        <Modal.Body className="bg-black">
+          <div className="flex flex-col items-center justify-center gap-5">
+            <h3 className="text-white font-bold">{modalTitle}</h3>
+            {modalMode === 'history' &&
+              history?.map((historyElement, index) => (
+                <HistoryCard
+                  key={index}
+                  historyElement={historyElement}
+                  deleteHistoryElement={deleteHistoryElement}
+                />
+              ))}
+          </div>
+        </Modal.Body>
       </Modal>
     </div>
   );
