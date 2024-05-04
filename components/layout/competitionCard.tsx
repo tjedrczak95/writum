@@ -9,7 +9,7 @@ interface CompetitionCardProps {
   active: boolean;
   openCompetitionSettings?: () => void;
   deleteProject?: (_id: string | ObjectId, type: string) => void;
-  setActiveProject?: (_id: string | ObjectId) => void;
+  setActiveProject?: (project: Project) => void;
   className?: string;
 }
 
@@ -34,10 +34,8 @@ const CompetitionCard = ({
       )}
     >
       <div
-      className='flex flex-row justify-between items-center grow gap-3'
-        onClick={() =>
-          setActiveProject && project && setActiveProject(project?._id)
-        }
+        className="flex flex-row justify-between items-center grow gap-3"
+        onClick={() => setActiveProject && project && setActiveProject(project)}
       >
         {!project?.image ? (
           <PhotographIcon width={20} />
@@ -45,7 +43,7 @@ const CompetitionCard = ({
           <Avatar
             img={project?.image}
             alt=""
-            size='sm'
+            size="sm"
             className="rounded-full border border-fuchsia-500 border-solid"
             rounded
           />

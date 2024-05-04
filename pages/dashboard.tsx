@@ -1,5 +1,4 @@
 import ExampleItem from '@/components/exampleItem';
-import Button from '@/components/layout/button';
 import Chat from '@/components/layout/chat';
 import CompetitionCard from '@/components/layout/competitionCard';
 import { MessageProps } from '@/components/layout/message';
@@ -27,7 +26,7 @@ import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 import { authOptions } from 'pages/api/auth/[...nextauth]';
 import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
-import { Modal } from 'flowbite-react';
+import { Button, Modal } from 'flowbite-react';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -47,7 +46,7 @@ const Dashboard = ({
   const [activeCompetition, setActiveCompetition] = useState<Project | null>(
     fetchedCompetitions && fetchedCompetitions[0]
   );
-  const [activeProject, setactiveProject] = useState<Project | null>(
+  const [activeProject, setActiveProject] = useState<Project | null>(
     fetchedProjects && fetchedProjects[0]
   );
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,12 +60,6 @@ const Dashboard = ({
   const [message, setMessage] = useState<MessageProps>();
   const [loadingResponse, setLoadingResponse] = useState<boolean>(false);
   const [sended, setSended] = useState<boolean>(false);
-  const [activeProjectID, setActiveProjectID] = useState<string | ObjectId>(
-    user?.settings?.activeProject ?? ''
-  );
-  const [activeCompetitionID, setActiveCompetitionID] = useState<
-    string | ObjectId
-  >(user?.settings?.activeCompetition ?? '');
   const [toggleModal, setToggleModal] = useState(false);
   const [toggleSettingsModal, setToggleSettingsModal] = useState(false);
   const [modalTitle, setModalTitle] = useState<string>();
@@ -110,12 +103,10 @@ const Dashboard = ({
     setToggleModal(true);
   };
 
-  const changeActiveProject = async (_id: string | ObjectId) => {
-    setActiveProjectID(_id);
-    let newActiveProject = projects?.find(
-      (project: Project) => project?._id === _id
-    );
-    setactiveProject(newActiveProject ?? null);
+  const changeActiveProject = async (project: Project) => {
+    project?.type === 'project'
+      ? setActiveProject(project)
+      : setActiveCompetition(project);
     currentChatHistory && (await newChat());
     setToggleModal(!toggleModal);
   };
@@ -149,15 +140,6 @@ const Dashboard = ({
     }
   };
 
-  const changeActiveCompetiton = async (_id: string | ObjectId) => {
-    setActiveCompetitionID(_id);
-    let newActiveCompetition = competitions?.find(
-      (competition: Project) => competition?._id === _id
-    );
-    setActiveCompetition(newActiveCompetition ?? null);
-    currentChatHistory && (await newChat());
-    setToggleModal(!toggleModal);
-  };
   const sendMessage = async () => {
     const query = inputRef?.current?.value;
     let newMessage: MessageProps = {
@@ -199,7 +181,7 @@ const Dashboard = ({
     setSended(true);
     let newHistoryEntry: HistoryProps;
     let newHistory = history;
-    if (currentChatHistory && activeProjectID) {
+    if (currentChatHistory && activeProject) {
       newHistoryEntry = {
         ...currentChatHistory,
         date: new Date().toISOString(),
@@ -268,6 +250,7 @@ const Dashboard = ({
         history={userHistory}
         openChooseProject={openChooseProject}
         activeProject={activeProject}
+        openAddProject={openAddProject}
       />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
@@ -283,17 +266,19 @@ const Dashboard = ({
                   />
                 )}
               </div>
-              <div>
+              <div className="flex flex-row">
                 <Button
                   onClick={() => openChooseCompetition()}
-                  className="mr-3 bg-fuchsia-800"
+                  className="mr-3 bg-fuchsia-800 hover:bg-fuchsia-900 font-bold"
+                  color="none"
                   disabled={!competitions}
                 >
                   Zmień
                 </Button>
                 <Button
                   onClick={() => openAddCompetition()}
-                  className="bg-fuchsia-800"
+                  className="bg-fuchsia-800 hover:bg-fuchsia-900 font-bold"
+                  color="none"
                 >
                   Dodaj nowy
                 </Button>
@@ -323,7 +308,8 @@ const Dashboard = ({
         <div className="flex flex-col items-end justify-end w-full gap-3">
           <Button
             onClick={newChat}
-            className="bg-zinc-800 text-fuchsia-500 border border-fuchsia-500 border-solid"
+            color="none"
+            className="bg-zinc-800 hover:bg-zinc-900 text-fuchsia-500 border border-fuchsia-500 border-solid"
           >
             + Nowy czat
           </Button>
@@ -362,28 +348,28 @@ const Dashboard = ({
             {modalType === 'project' && projects && (
               <ProjectSettings
                 type={modalType}
-                activeProjectId={activeProjectID}
-                setActiveProjectID={setActiveProjectID}
+                activeProject={activeProject}
+                setActiveProject={setActiveProject}
               />
             )}
             {modalType === 'competition' && competitions && (
               <ProjectSettings
                 type={modalType}
-                activeProjectId={activeCompetitionID}
-                setActiveProjectID={setActiveCompetitionID}
+                activeProject={activeCompetition}
+                setActiveProject={setActiveCompetition}
               />
             )}
             {modalType === 'addCompetition' && (
               <ProjectSettings
                 type={modalType}
-                setActiveProjectID={setActiveCompetitionID}
+                setActiveProject={setActiveCompetition}
                 setToggleModal={setToggleModal}
               />
             )}
             {modalType === 'addProject' && (
               <ProjectSettings
                 type={modalType}
-                setActiveProjectID={setActiveProjectID}
+                setActiveProject={setActiveProject}
                 setToggleModal={setToggleModal}
               />
             )}
@@ -395,7 +381,7 @@ const Dashboard = ({
                     project={competition}
                     active={activeCompetition?._id === competition?._id}
                     className="items-center justify-center h-14"
-                    setActiveProject={changeActiveCompetiton}
+                    setActiveProject={changeActiveProject}
                     deleteProject={deleteProject}
                   />
                 ))}

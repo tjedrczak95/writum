@@ -6,7 +6,7 @@ import MainImage from './../public/assets/image 270.png';
 import Navbar from '@/components/layout/navbar';
 import { useRouter } from 'next/router';
 import { signIn, useSession } from 'next-auth/react';
-import Button from '@/components/layout/button';
+import { Button } from 'flowbite-react';
 
 export default function Home({ user }: { user: UserProps }) {
   const router = useRouter();
@@ -24,18 +24,22 @@ export default function Home({ user }: { user: UserProps }) {
               Automatyzacja pracy biurowej jest na{' '}
               <span className="text-fuchsia-500">wyciągnięcie ręki.</span>
             </div>
-            <div className="flex gap-5 mt-28 text-4xl text-center max-md:flex-wrap max-md:mt-10">
+            <div className="flex gap-5 mt-10 text-4xl text-center max-md:flex-wrap max-md:mt-5">
               <Button
+                color="none"
                 onClick={() =>
                   status === 'authenticated'
                     ? router?.push('/dashboard')
                     : signIn('google', { callbackUrl: '/dashboard' })
                 }
-                className="justify-center grow text-white whitespace-nowrap bg-fuchsia-900 rounded-full w-fit"
+                className="justify-center font-bold grow text-white whitespace-nowrap bg-fuchsia-800 hover:bg-fuchsia-900 rounded-full w-fit"
               >
                 Zaczynamy
               </Button>
-              <Button className="justify-center grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-fit">
+              <Button
+                color="none"
+                className="justify-center font-bold grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-fit"
+              >
                 Uzyskaj dostęp
               </Button>
             </div>

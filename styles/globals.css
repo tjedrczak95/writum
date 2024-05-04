@@ -10,11 +10,14 @@
   background: #333333;
 }
 
-*, ::before, ::after {
+*,
+::before,
+::after {
   box-sizing: border-box;
   border-width: 0;
   border-style: solid;
   border-color: #737373;
+  font-family: Helvetica, sans-serif;
 }
 
 @tailwind components;

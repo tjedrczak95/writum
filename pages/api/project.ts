@@ -16,7 +16,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'PATCH' && project?.userId === userId) {
     const result = await updateProject(project);
     result && result?.modifiedCount > 0
-      ? res.status(200).send(`Modified ${result?.modifiedCount} documents. Upserted ${result?.upsertedCount} documents`)
+      ? res.status(200).json({message: `Modified ${result?.modifiedCount} documents. Upserted ${result?.upsertedCount} documents`})
       : res.status(500).send('Error');
   } else if (req.method === 'POST') {
     const result = await createProject(project);

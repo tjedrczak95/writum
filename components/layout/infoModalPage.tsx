@@ -1,5 +1,4 @@
 import { Project } from '@/lib/api/project';
-import { ModalType } from './modal';
 import {
   UseFormGetValues,
   UseFormHandleSubmit,
@@ -7,10 +6,11 @@ import {
   UseFormReset
 } from 'react-hook-form';
 import { ChangeEvent, MouseEvent, useEffect, useRef, useState } from 'react';
-import Button from './button';
 import RoundButton from './roundButton';
 import { PlusIcon } from '@heroicons/react/solid';
 import { BounceLoader } from 'react-spinners';
+import { Button } from 'flowbite-react';
+import { ModalType } from './settingsModal';
 
 interface InfoModalPageProps {
   type: ModalType;
@@ -21,7 +21,7 @@ interface InfoModalPageProps {
   loading: boolean;
   getValues: UseFormGetValues<Project>;
   reset: UseFormReset<Project>;
-  edit: boolean,
+  edit: boolean;
   setEdit: (state: boolean) => void;
 }
 
@@ -82,7 +82,8 @@ const InfoModalPage = ({
         )}
       </div>
       <h2 className="text-white max-md:max-w-full">
-        Nazwa {type === 'project' ? 'projektu' : 'konkursu'}
+        Nazwa{' '}
+        {type?.toLowerCase().includes('project') ? 'projektu' : 'konkursu'}
       </h2>
       <input
         {...register('name')}
@@ -138,7 +139,8 @@ const InfoModalPage = ({
           <Button
             type="submit"
             disabled={loading}
-            className="bg-fuchsia-800 w-fit"
+            color="none"
+            className="bg-fuchsia-800 w-fit hover:bg-fuchsia-900 text-white font-bold"
           >
             {loading ? <BounceLoader color="white" size={20} /> : 'Wyślij'}
           </Button>

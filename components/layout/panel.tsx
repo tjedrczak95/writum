@@ -4,20 +4,25 @@ import { signOut, useSession } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRef, useState } from 'react';
 import { HistoryProps } from '@/lib/api/history';
-import Button from './button';
 import { Project } from '@/lib/api/project';
 import { toast } from 'react-toastify';
-import { Modal } from 'flowbite-react';
+import { Button, Modal } from 'flowbite-react';
 import { RootState } from '@/lib/store';
 import { useAppSelector } from '@/lib/hooks';
 
 interface PanelProps {
   history: HistoryProps[] | null;
   openChooseProject: () => void;
+  openAddProject: () => void;
   activeProject: Project | null;
 }
 
-const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
+const Panel = ({
+  history,
+  openChooseProject,
+  activeProject,
+  openAddProject
+}: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { data: session } = useSession();
@@ -131,7 +136,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
       </header>
       <hr className="shrink-0 mt-7 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-3.5 items-center">
-        <h2 className="text-base text-fuchsia-900">Wybrane</h2>
+        <h2 className="text-base text-fuchsia-900">Projekty</h2>
         {projects && projects?.length > 0 && (
           <Button
             onClick={() => openChooseProject()}
@@ -142,6 +147,16 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         )}
       </section>
       <section className="flex gap-5 justify-between mt-4 w-full text-white whitespace-nowrap">
+        {!projects ||
+          (projects?.length === 0 && (
+            <Button
+              onClick={() => openAddProject()}
+              className="rounded-2xl grow text-white bg-fuchsia-800 hover:bg-fuchsia-900 flex flex-row items-center justify-center font-bold"
+              color="none"
+            >
+              Dodaj
+            </Button>
+          ))}
         {activeProject && (
           <div className="flex gap-5 text-sm">
             <img
@@ -196,7 +211,8 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         <FileCard key={index} file={file} deleteFile={deleteFile} />
       ))}
       <Button
-        className="rounded-2xl mr-3 bg-fuchsia-800 h-11 mt-5"
+        className="rounded-2xl text-white bg-fuchsia-800 hover:bg-fuchsia-900 h-11 mt-5 flex flex-row items-center justify-center font-bold"
+        color="fuchsia"
         onClick={openFileDialog}
       >
         {activeProject?.documentIds ? 'Naucz od nowa' : 'Prześlij pliki'}
@@ -212,7 +228,7 @@ const Panel = ({ history, openChooseProject, activeProject }: PanelProps) => {
         title={modalTitle}
         size="md"
         className="bg-zinc-800 bg-opacity-50"
-        >
+      >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0"></Modal.Header>
         <Modal.Body className="bg-black">
           <div className="flex flex-col items-center justify-center gap-5">

@@ -1,11 +1,10 @@
-import { ReactNode, Suspense, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import SettingButton from './settingButton';
 import { DocumentIcon, InformationCircleIcon } from '@heroicons/react/outline';
 import InfoModalPage from './infoModalPage';
 import { Project } from '@/lib/api/project';
 import CompetitionCard from './competitionCard';
 import { useForm } from 'react-hook-form';
-import { ObjectId } from 'bson';
 import { useSession } from 'next-auth/react';
 import { toast } from 'react-toastify';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
@@ -14,6 +13,7 @@ import { setProjects } from 'src/redux/slice/projectsSlice';
 import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { Avatar } from 'flowbite-react';
 import { ModalType } from './settingsModal';
+import { ObjectId } from 'bson';
 
 interface FileItemProps {
   fileName: string;
@@ -49,15 +49,15 @@ const MenuElementsDefault: MenuElement[] = [
 
 interface ProjectSettingsProps {
   type: ModalType;
-  activeProjectId?: string | ObjectId;
-  setActiveProjectID: (_id: string | ObjectId) => void;
+  activeProject?: Project | null;
+  setActiveProject?: (project: Project) => void;
   setToggleModal?: (toggle: boolean) => void;
 }
 
 const ProjectSettings = ({
   type,
-  activeProjectId,
-  setActiveProjectID,
+  activeProject,
+  setActiveProject,
   setToggleModal
 }: ProjectSettingsProps) => {
   const isCompetition = type?.toLowerCase()?.includes('competition');
@@ -68,25 +68,32 @@ const ProjectSettings = ({
   const addMode = type?.toLowerCase()?.includes('add');
   const dispatch = useAppDispatch();
   const [file, setFile] = useState<File>();
+  const [activeID, setActiveID] = useState<string | ObjectId>(
+    activeProject?._id ?? ''
+  );
   const [edit, setEdit] = useState<boolean>(addMode);
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
   const user: any = session?.user;
-  const currentProject = (isCompetition ? competitions : projects)?.find(
-    (project: Project) => project?._id === activeProjectId
-  );
 
   const { register, handleSubmit, getValues, setValue, reset } =
     useForm<Project>({
       defaultValues: {
-        _id: currentProject?._id,
-        image: currentProject?.image,
-        industry: currentProject?.industry,
-        name: currentProject?.name,
-        type: currentProject?.type,
-        userId: currentProject?.userId
+        ...activeProject
       }
     });
+
+  const changeSelectedProject = async (project: Project) => {
+    setValue('_id', project?._id);
+    setValue('documentIds', project?.documentIds);
+    setValue('image', project?.image);
+    setValue('industry', project?.industry);
+    setValue('name', project?.name);
+    setValue('type', project?.type);
+    setValue('userId', project?.userId);
+    setActiveID(project?._id);
+  };
+
   const submitHandler = async () => {
     setLoading(true);
     const formData = { ...getValues() };
@@ -148,10 +155,16 @@ const ProjectSettings = ({
       })
     });
     if (result.ok) {
-      const { insertedId } = await result?.json();
+      const { insertedId, message } = await result?.json();
       formData._id = insertedId;
       let newObjectArray = isCompetition ? [...competitions] : [...projects];
-      addMode ? newObjectArray.push(formData) : newObjectArray[newObjectArray?.findIndex((project: Project) => project?._id === formData?._id)] = formData;
+      addMode
+        ? newObjectArray.push(formData)
+        : (newObjectArray[
+            newObjectArray?.findIndex(
+              (project: Project) => project?._id === formData?._id
+            )
+          ] = formData);
       dispatch(
         isCompetition
           ? setCompetitions(newObjectArray)
@@ -161,6 +174,7 @@ const ProjectSettings = ({
       setLoading(false);
       reset(formData);
       setEdit(false);
+      setActiveProject && setActiveProject(formData);
       toast?.success(
         `Pomyślnie ${addMode ? 'dodano' : 'edytowano'} ${
           isCompetition ? 'konkurs' : 'projekt'
@@ -174,20 +188,20 @@ const ProjectSettings = ({
     }
   };
 
-  const setActiveProject = (_id: string | ObjectId) => {
-    setActiveProjectID(_id);
-    let newProject = (isCompetition ? competitions : projects)?.find(
-      (project: Project) => project?._id === _id
-    );
-    if (newProject) {
-      setValue('_id', newProject?._id);
-      setValue('image', newProject?.image);
-      setValue('industry', newProject?.industry);
-      setValue('name', newProject?.name);
-      setValue('type', newProject?.type);
-      setValue('userId', newProject?.userId);
-    }
-  };
+  // const setActiveProject = (project: Project) => {
+  //   setActiveProjectID(_id);
+  //   let newProject = (isCompetition ? competitions : projects)?.find(
+  //     (project: Project) => project?._id === _id
+  //   );
+  //   if (newProject) {
+  //     setValue('_id', newProject?._id);
+  //     setValue('image', newProject?.image);
+  //     setValue('industry', newProject?.industry);
+  //     setValue('name', newProject?.name);
+  //     setValue('type', newProject?.type);
+  //     setValue('userId', newProject?.userId);
+  //   }
+  // };
 
   const [menuPosition, setMenuPosition] = useState('info');
   return (
@@ -234,8 +248,8 @@ const ProjectSettings = ({
                       <CompetitionCard
                         project={project}
                         key={key}
-                        active={project?._id === activeProjectId}
-                        setActiveProject={setActiveProject}
+                        active={project?._id === activeID}
+                        setActiveProject={changeSelectedProject}
                       />
                     )
                   )}
@@ -246,7 +260,7 @@ const ProjectSettings = ({
         </div>
       </div>
       <div className="w-[80%]">
-        {(currentProject || addMode) && (
+        {(activeProject || addMode) && (
           <InfoModalPage
             type={type}
             register={register}
