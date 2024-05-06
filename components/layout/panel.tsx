@@ -140,7 +140,8 @@ const Panel = ({
         {projects && projects?.length > 0 && (
           <Button
             onClick={() => openChooseProject()}
-            className="text-sm text-right text-fuchsia-500 underline"
+            className="text-sm text-right text-fuchsia-500 underline hover:bg-none"
+            color='none'
           >
             Zmień projekt
           </Button>
@@ -229,7 +230,7 @@ const Panel = ({
         size="md"
         className="bg-zinc-800 bg-opacity-50"
       >
-        <Modal.Header className="bg-transparent absolute w-full right-0 border-0"></Modal.Header>
+        <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black">
           <div className="flex flex-col items-center justify-center gap-5">
             <h3 className="text-white font-bold">{modalTitle}</h3>

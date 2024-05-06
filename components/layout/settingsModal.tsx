@@ -7,16 +7,24 @@ import { setGptSettings } from 'src/redux/slice/gptSettingsSlice';
 import { toast } from 'react-toastify';
 
 interface ModalProps {
-    toggleModal: boolean;
-    setToggleModal: (arg: boolean) => void;
-    title?: string;
-    children?: React.ReactNode;
-    noTitle?: boolean;
-    className?: string;
-  }
-  
-  export type ModalType =
-    'history' | 'files' | 'general' | 'competition' | 'project' | 'chooseProject' | 'chooseCompetition' | 'addCompetition' | 'addProject';
+  toggleModal: boolean;
+  setToggleModal: (arg: boolean) => void;
+  title?: string;
+  children?: React.ReactNode;
+  noTitle?: boolean;
+  className?: string;
+}
+
+export type ModalType =
+  | 'history'
+  | 'files'
+  | 'general'
+  | 'competition'
+  | 'project'
+  | 'chooseProject'
+  | 'chooseCompetition'
+  | 'addCompetition'
+  | 'addProject';
 
 const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
   const { gptSettings } = useAppSelector(
@@ -30,9 +38,8 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
   });
   const submitHandler = async () => {
     dispatch(setGptSettings(methods?.getValues()));
-    toast.success("Zapisano ustawienia")
+    toast.success('Zapisano ustawienia');
     setToggleModal(false);
-
   };
   return (
     <Modal
@@ -92,8 +99,9 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
             <Button
               type="submit"
               onClick={methods?.handleSubmit(submitHandler)}
-              className="bg-fuchsia-800 hover:bg-fuchsia-900"         
-              color="bg-red-500"          >
+              className="bg-fuchsia-800 hover:bg-fuchsia-900"
+              color="bg-red-500"
+            >
               Wyślij
             </Button>
           </div>

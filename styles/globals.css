@@ -20,6 +20,10 @@
   font-family: Helvetica, sans-serif;
 }
 
+input {
+  background-color: rgb(64 64 64 / var(--tw-bg-opacity))!important;
+}
+
 @tailwind components;
 @tailwind utilities;
 

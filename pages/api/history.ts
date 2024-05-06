@@ -21,7 +21,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       message: 'Pomyślnie dodano wpis historii'
     };
   // Settings.chunkSize = 512;
-  const { chatHistory, userId, _id, projectId }: Input = req.body;
+  const { chatHistory, userId, projectId, _id }: Input = req.body;
   const client = await clientPromise;
   if (req.method === 'POST') {
     const result = await saveUserHistory(chatHistory, userId, projectId);

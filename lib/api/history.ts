@@ -46,8 +46,8 @@ export async function getUserHistory(
 
 export async function saveUserHistory(
   history: ChatHistory,
-  projectId: string,
-  userId: string
+  userId: string,
+  projectId: string
 ): Promise<InsertOneResult<Document>> {
   const client = await clientPromise;
   let newHistory = {

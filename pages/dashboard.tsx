@@ -61,6 +61,7 @@ const Dashboard = ({
   const [loadingResponse, setLoadingResponse] = useState<boolean>(false);
   const [sended, setSended] = useState<boolean>(false);
   const [toggleModal, setToggleModal] = useState(false);
+  const [toggleChooseModal, setToggleChooseModal] = useState(false);
   const [toggleSettingsModal, setToggleSettingsModal] = useState(false);
   const [modalTitle, setModalTitle] = useState<string>();
   const [modalType, setModalType] = useState<ModalType>('project');
@@ -76,24 +77,26 @@ const Dashboard = ({
   const openChooseProject = () => {
     setModalType('chooseProject');
     setModalTitle('Wybierz projekt');
-    setToggleModal(true);
+    setToggleChooseModal(true);
   };
 
   const openChooseCompetition = () => {
     setModalTitle('Wybierz konkurs');
     setModalType('chooseCompetition');
-    setToggleModal(true);
+    setToggleChooseModal(true);
   };
 
   const openAddCompetition = () => {
     setModalTitle('Dodaj konkurs');
     setModalType('addCompetition');
+    setToggleChooseModal(false);
     setToggleModal(true);
   };
 
   const openAddProject = () => {
     setModalTitle('Dodaj projekt');
     setModalType('addProject');
+    setToggleChooseModal(false);
     setToggleModal(true);
   };
 
@@ -198,7 +201,7 @@ const Dashboard = ({
         body: JSON.stringify({
           chatHistory: currentChatHistory,
           userId: user?.id,
-          data: new Date().getMilliseconds().toString()
+          projectId: activeProject?._id
         })
       });
       setCurrentChatHistory(null);
@@ -271,7 +274,7 @@ const Dashboard = ({
                   onClick={() => openChooseCompetition()}
                   className="mr-3 bg-fuchsia-800 hover:bg-fuchsia-900 font-bold"
                   color="none"
-                  disabled={!competitions}
+                  disabled={!competitions || competitions?.length === 0}
                 >
                   Zmień
                 </Button>
@@ -373,8 +376,21 @@ const Dashboard = ({
                 setToggleModal={setToggleModal}
               />
             )}
+          </>
+        </Modal.Body>
+      </Modal>
+      <Modal
+        show={toggleChooseModal}
+        onClose={() => setToggleChooseModal(false)}
+        size="lg"
+        className="bg-zinc-800 bg-opacity-50"
+      >
+        <Modal.Header className="bg-transparent border-0 absolute right-0" />
+        <Modal.Body className="bg-black rounded items-center justify-center flex">
+          <div className="flex flex-col gap-5 min-w-[50%] max-w-fit justify-center items-center">
+            <h3 className="text-white font-bold">{modalTitle}</h3>
             {modalType === 'chooseCompetition' && competitions && (
-              <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+              <>
                 {competitions?.map((competition, index) => (
                   <CompetitionCard
                     key={index}
@@ -387,14 +403,15 @@ const Dashboard = ({
                 ))}
                 <Button
                   onClick={() => openAddCompetition()}
-                  className="bg-fuchsia-800 w-full h-14"
+                  className="bg-fuchsia-800 w-full h-14 hover:bg-fuchsia-900 text-white font-bold items-center justify-center"
+                  color="none"
                 >
                   <p>Dodaj nowy</p>
                 </Button>
-              </div>
+              </>
             )}
             {modalType === 'chooseProject' && projects && (
-              <div className="flex flex-col gap-5 mt-20 w-[30%] justify-center items-center">
+              <>
                 {projects?.map((project, index) => (
                   <CompetitionCard
                     key={index}
@@ -406,13 +423,14 @@ const Dashboard = ({
                 ))}
                 <Button
                   onClick={() => openAddProject()}
-                  className="bg-fuchsia-800 w-full h-14"
+                  className="bg-fuchsia-800 w-full h-14 hover:bg-fuchsia-900 text-white font-bold items-center justify-center"
+                  color="none"
                 >
                   <p>Dodaj nowy</p>
                 </Button>
-              </div>
+              </>
             )}
-          </>
+          </div>
         </Modal.Body>
       </Modal>
       <SettingsModal

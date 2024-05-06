@@ -6,14 +6,17 @@ import MainImage from './../public/assets/image 270.png';
 import Navbar from '@/components/layout/navbar';
 import { useRouter } from 'next/router';
 import { signIn, useSession } from 'next-auth/react';
-import { Button } from 'flowbite-react';
+import { Button, Modal } from 'flowbite-react';
+import { ContactForm } from '@/components/layout/contactForm';
+import { useState } from 'react';
 
 export default function Home({ user }: { user: UserProps }) {
   const router = useRouter();
   const { data: session, status } = useSession();
+  const [toggleModal, setToggleModal] = useState(false);
   return (
     <div className="w-full max-md:max-w-full">
-      <Navbar />
+      <Navbar setToggleModal={setToggleModal} />
       <div className="flex gap-5 max-md:flex-col max-md:gap-0 justify-center">
         <div className="flex flex-col w-[42%] max-md:ml-0 max-md:w-full">
           <div className="flex flex-col self-stretch px-5 my-auto font-bold max-md:mt-10 max-md:max-w-full">
@@ -38,6 +41,7 @@ export default function Home({ user }: { user: UserProps }) {
               </Button>
               <Button
                 color="none"
+                onClick={() => setToggleModal(true)}
                 className="justify-center font-bold grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-fit"
               >
                 Uzyskaj dostęp
@@ -55,6 +59,12 @@ export default function Home({ user }: { user: UserProps }) {
           />
         </div>
       </div>
+      <Modal show={toggleModal} onClose={() => setToggleModal(false)}>
+        <Modal.Header className="bg-black border-0 absolute right-0" />
+        <Modal.Body className="bg-black">
+          <ContactForm setToggleModal={setToggleModal} />
+        </Modal.Body>
+      </Modal>
     </div>
   );
 }

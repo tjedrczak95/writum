@@ -140,7 +140,7 @@ const ProjectSettings = ({
     }
     if (addMode) {
       formData.type =
-        type?.substring(2) === 'project' ? 'project' : 'competition';
+        isCompetition ? 'competition' : 'project';
       formData.userId = user?.id;
     }
     formData.image = newFileURL === '' ? formData?.image : newFileURL;
