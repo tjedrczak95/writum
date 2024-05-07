@@ -22,6 +22,14 @@
 
 input, textarea {
   background-color: #27272a!important;
+  color: white!important;
+  border: none !important;
+}
+input[type=text]:focus, input[type=number]:focus, textarea:focus 
+{
+  border: 1px solid white !important;
+  outline: none !important;
+  --tw-ring-color: white !important;
 }
 
 @tailwind components;

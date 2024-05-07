@@ -5,7 +5,7 @@ import { MessageProps } from '@/components/layout/message';
 import Panel from '@/components/layout/panel';
 import ProjectSettings from '@/components/layout/projectSettings';
 import RoundButton from '@/components/layout/roundButton';
-import { HistoryProps, Message, getUserHistory } from '@/lib/api/history';
+import { getUserHistory } from '@/lib/api/history';
 import { Project, getUserProjects } from '@/lib/api/project';
 import { getUser } from '@/lib/api/user';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
@@ -27,6 +27,7 @@ import { setProjects } from 'src/redux/slice/projectsSlice';
 import { authOptions } from 'pages/api/auth/[...nextauth]';
 import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
 import { Button, Modal } from 'flowbite-react';
+import { History, Message, setHistory } from 'src/redux/slice/historySlice';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -34,7 +35,7 @@ interface ChatHistoryResponse {
 }
 
 const Dashboard = ({
-  history,
+  fetchedHistory,
   fetchedProjects,
   fetchedCompetitions,
   user
@@ -43,6 +44,7 @@ const Dashboard = ({
     (state: RootState) => state.competitions
   );
   const { projects } = useAppSelector((state: RootState) => state?.projects);
+  const { history } = useAppSelector((state: RootState) => state?.history);
   const [activeCompetition, setActiveCompetition] = useState<Project | null>(
     fetchedCompetitions && fetchedCompetitions[0]
   );
@@ -52,9 +54,7 @@ const Dashboard = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const [messages, setMessages] = useState<MessageProps[]>([]);
-  const [userHistory, setUserHistory] = useState<HistoryProps[] | null>(
-    history
-  );
+  const [userHistory, setUserHistory] = useState<History[] | null>(history);
   const [currentChatHistory, setCurrentChatHistory] =
     useState<ChatHistoryResponse | null>(null);
   const [message, setMessage] = useState<MessageProps>();
@@ -111,7 +111,7 @@ const Dashboard = ({
       ? setActiveProject(project)
       : setActiveCompetition(project);
     currentChatHistory && (await newChat());
-    setToggleModal(!toggleModal);
+    setToggleChooseModal(!toggleChooseModal);
   };
 
   const deleteProject = async (_id: string | ObjectId, type: string) => {
@@ -182,13 +182,14 @@ const Dashboard = ({
   const newChat = async () => {
     setMessage(undefined);
     setSended(true);
-    let newHistoryEntry: HistoryProps;
+    let newHistoryEntry: History;
     let newHistory = history;
     if (currentChatHistory && activeProject) {
       newHistoryEntry = {
         ...currentChatHistory,
         date: new Date().toISOString(),
-        userId: user?.id ?? ''
+        userId: user?.id ?? '',
+        projectId: activeProject?._id?.toString()
       };
       newHistory?.push(newHistoryEntry);
       setUserHistory(newHistory);
@@ -228,6 +229,9 @@ const Dashboard = ({
     fetchedCompetitions !== competitions &&
       fetchedCompetitions &&
       dispatch(setCompetitions(fetchedCompetitions));
+    fetchedHistory !== history &&
+      fetchedHistory &&
+      dispatch(setHistory(fetchedHistory));
   }, []);
 
   const exampleData = [
@@ -250,7 +254,6 @@ const Dashboard = ({
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
       <Panel
-        history={userHistory}
         openChooseProject={openChooseProject}
         activeProject={activeProject}
         openAddProject={openAddProject}
@@ -444,7 +447,7 @@ const Dashboard = ({
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const session = await getServerSession(context.req, context.res, authOptions);
   const user = await getUser(session?.user?.email ?? '');
-  const history = await getUserHistory(user?.id ?? '');
+  const fetchedHistory = await getUserHistory(user?.id ?? '');
   const allProjects = await getUserProjects(user?.id ?? '');
   const fetchedProjects =
     allProjects?.filter((project: Project) => project?.type === 'project') ??
@@ -457,7 +460,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 
   return {
     props: {
-      history,
+      fetchedHistory,
       fetchedProjects,
       fetchedCompetitions,
       user,

@@ -3,47 +3,45 @@ import HistoryCard from '@/components/layout/historyCard';
 import { signOut, useSession } from 'next-auth/react';
 import Logo from '../icons/logo';
 import { useRef, useState } from 'react';
-import { HistoryProps } from '@/lib/api/history';
 import { Project } from '@/lib/api/project';
 import { toast } from 'react-toastify';
 import { Button, Modal } from 'flowbite-react';
 import { RootState } from '@/lib/store';
-import { useAppSelector } from '@/lib/hooks';
+import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import { History, setHistory } from 'src/redux/slice/historySlice';
 
 interface PanelProps {
-  history: HistoryProps[] | null;
   openChooseProject: () => void;
   openAddProject: () => void;
   activeProject: Project | null;
 }
 
 const Panel = ({
-  history,
   openChooseProject,
   activeProject,
   openAddProject
 }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const { projects } = useAppSelector((state: RootState) => state?.projects);
+  const { history } = useAppSelector((state: RootState) => state?.history);
+  const currentHistory = history?.filter((history) => history?.projectId === activeProject?._id);
+  const dispatch = useAppDispatch();
   const { data: session } = useSession();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
   const [modalMode, setModalMode] = useState<'history' | 'files' | 'general'>();
-  const [currentHistory, setHistory] = useState<HistoryProps[] | undefined>(
-    history ?? []
-  );
   const ref = useRef<HTMLInputElement>(null);
   const deleteFile = (file: File) => {
     let fileToDelete = files?.find((f: File) => f?.name === file?.name);
     setFiles(files?.filter((file: File) => file.name !== fileToDelete?.name));
   };
-  const deleteHistoryElement = async (historyElement: HistoryProps) => {
+  const deleteHistoryElement = async (historyElement: History) => {
     let elementToDelete = history?.find(
-      (he: HistoryProps) => he?._id === historyElement?._id
+      (he: History) => he?._id === historyElement?._id
     );
-    setHistory(
-      history?.filter((he: HistoryProps) => he?._id !== elementToDelete?._id)
-    );
+    dispatch(setHistory(
+      history?.filter((he: History) => he?._id !== elementToDelete?._id)
+    ));
     const result = await fetch('/api/history', {
       method: 'DELETE',
       headers: {
@@ -172,7 +170,7 @@ const Panel = ({
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">
         <h2 className="text-base text-fuchsia-900">Historia</h2>
-        {history && history?.length > 0 && (
+        {currentHistory && currentHistory?.length > 0 && (
           <button
             className="text-sm text-right text-fuchsia-500 underline"
             onClick={() => deleteAllHistory()}
@@ -188,7 +186,7 @@ const Panel = ({
           deleteHistoryElement={deleteHistoryElement}
         />
       ))}
-      {history && history?.length > 0 && (
+      {currentHistory && currentHistory?.length > 0 && (
         <button
           onClick={() => openHistory()}
           className="self-center mt-5 text-xs text-center text-fuchsia-500 underline"

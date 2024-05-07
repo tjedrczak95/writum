@@ -1,5 +1,6 @@
 import { Button, Label } from 'flowbite-react';
 import { FormProvider, useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 
 export interface Email {
   email: string;
@@ -32,10 +33,13 @@ export const ContactForm = ({ setToggleModal }: ContactForm) => {
         ...formData
       })
     });
-    const res = await result;
-    console?.log(res);
+    const { message, error } = await result?.json();
+    if (result?.ok) {
+      toast.success(message);
+    } else {
+      toast.error(error);
+    }
     setToggleModal(false);
-
   };
   return (
     <FormProvider {...methods}>
@@ -45,7 +49,9 @@ export const ContactForm = ({ setToggleModal }: ContactForm) => {
             className="space-y-8"
             onSubmit={methods?.handleSubmit(submitHandler)}
           >
-            <h3 className='text-white font-bold text-xl flex flex-row items-center justify-center'>Wyślij nam wiadomość, aby poprosić o dostęp</h3>
+            <h3 className="text-white font-bold text-xl flex flex-row items-center justify-center">
+              Wyślij nam wiadomość, aby poprosić o dostęp
+            </h3>
             <div>
               <Label
                 id="email"

@@ -11,9 +11,9 @@ export default async function handler(
   const { email, message, subject }: Email = req.body;
   try {
     await sendEmail({
-      to: email,
+      from: email,
       subject: subject,
-      html: render(WelcomeTemplate())
+      html: message
     });
 
     return res.status(200).json({ message: 'Email sent successfully' });

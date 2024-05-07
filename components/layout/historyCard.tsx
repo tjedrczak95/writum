@@ -1,10 +1,10 @@
-import { HistoryProps } from '@/lib/api/history';
 import { HISTORY_MESSAGE_DISPLAY_LIMIT } from '@/lib/constants';
 import { TrashIcon } from '@heroicons/react/solid';
+import { History } from 'src/redux/slice/historySlice';
 
 interface HistoryCardProps {
-  historyElement: HistoryProps;
-  deleteHistoryElement: (historyElement: HistoryProps) => void;
+  historyElement: History;
+  deleteHistoryElement: (historyElement: History) => void;
 }
 
 const HistoryCard = ({

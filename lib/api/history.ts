@@ -1,30 +1,20 @@
 import clientPromise from '@/lib/mongodb';
-import { BSON, ObjectId } from 'bson';
+import { ObjectId } from 'bson';
 import { ChatHistory } from 'llamaindex';
 import { DeleteResult, Document, InsertOneResult } from 'mongodb';
+import { History } from 'src/redux/slice/historySlice';
 
-export interface Message {
-  content: string;
-  role: string;
-}
 
-export interface HistoryProps {
-  _id?: BSON.ObjectId | string;
-  userId: string;
-  messages: Message[];
-  date: string;
-  messagesBefore: number;
-}
 
 export async function getUserHistory(
   userId: string
-): Promise<HistoryProps[] | null> {
+): Promise<History[] | null> {
   const client = await clientPromise;
-  let results: HistoryProps[] = [];
+  let results: History[] = [];
   try {
     const collection = client.db('writumdb').collection('chatHistory');
     const query = { userId: { $eq: userId } };
-    const cursor = collection?.find<HistoryProps>(query);
+    const cursor = collection?.find<History>(query);
     if ((await collection.countDocuments(query)) === 0) {
       console.error('No documents found!');
     }
