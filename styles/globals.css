@@ -20,8 +20,8 @@
   font-family: Helvetica, sans-serif;
 }
 
-input {
-  background-color: rgb(64 64 64 / var(--tw-bg-opacity))!important;
+input, textarea {
+  background-color: #27272a!important;
 }
 
 @tailwind components;

@@ -20,8 +20,22 @@ export const ContactForm = ({ setToggleModal }: ContactForm) => {
     }
   });
 
-  const submitHandler = () => {
+  const submitHandler = async () => {
+    const formData = methods.getValues();
+
+    const result = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        ...formData
+      })
+    });
+    const res = await result;
+    console?.log(res);
     setToggleModal(false);
+
   };
   return (
     <FormProvider {...methods}>
