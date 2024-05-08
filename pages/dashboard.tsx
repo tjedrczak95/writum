@@ -28,6 +28,7 @@ import { authOptions } from 'pages/api/auth/[...nextauth]';
 import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
 import { Button, Modal } from 'flowbite-react';
 import { History, Message, setHistory } from 'src/redux/slice/historySlice';
+import { setUser } from 'src/redux/slice/userSlice';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -38,13 +39,14 @@ const Dashboard = ({
   fetchedHistory,
   fetchedProjects,
   fetchedCompetitions,
-  user
+  fetchedUser
 }: InferGetServerSidePropsType<typeof getServerSideProps>) => {
   const { competitions } = useSelector(
     (state: RootState) => state.competitions
   );
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { history } = useAppSelector((state: RootState) => state?.history);
+  const { user } = useAppSelector((state: RootState) => state?.user);
   const [activeCompetition, setActiveCompetition] = useState<Project | null>(
     fetchedCompetitions && fetchedCompetitions[0]
   );
@@ -160,7 +162,8 @@ const Dashboard = ({
       },
       body: JSON.stringify({
         query,
-        currentChatHistory
+        currentChatHistory,
+        userId: activeProject?.userId
       })
     });
     const response = await result?.json();
@@ -188,7 +191,7 @@ const Dashboard = ({
       newHistoryEntry = {
         ...currentChatHistory,
         date: new Date().toISOString(),
-        userId: user?.id ?? '',
+        userId: user?.id?.toString() ?? '',
         projectId: activeProject?._id?.toString()
       };
       newHistory?.push(newHistoryEntry);
@@ -232,6 +235,7 @@ const Dashboard = ({
     fetchedHistory !== history &&
       fetchedHistory &&
       dispatch(setHistory(fetchedHistory));
+    fetchedUser !== user && fetchedUser && dispatch(setUser(fetchedUser));
   }, []);
 
   const exampleData = [
@@ -323,6 +327,7 @@ const Dashboard = ({
             <div className="flex w-full gap-5 justify-between items-center px-6 py-2 text-sm font-bold rounded-xl bg-zinc-800 text-neutral-500 max-md:flex-wrap max-md:pl-5">
               <input
                 type="text"
+                id="chatInput"
                 ref={inputRef}
                 value={value}
                 onKeyDownCapture={(e) => e?.key === 'Enter' && sendMessage()}
@@ -330,7 +335,7 @@ const Dashboard = ({
                   setValue(e.target?.value)
                 }
                 placeholder="Napisz tutaj"
-                className="bg-transparent h-full border-none focus:outline-none w-full text-neutral-500 placeholder:text-neutral-500"
+                className="bg-transparent h-full focus:ring-transparent border-none font-normal focus:border-0 focus:outline-0 w-full text-neutral-500 placeholder:text-neutral-500"
               />
             </div>
             <button
@@ -422,6 +427,7 @@ const Dashboard = ({
                     active={activeProject?._id === project?._id}
                     className="items-center justify-center h-14"
                     setActiveProject={changeActiveProject}
+                    deleteProject={deleteProject}
                   />
                 ))}
                 <Button
@@ -446,9 +452,9 @@ const Dashboard = ({
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
   const session = await getServerSession(context.req, context.res, authOptions);
-  const user = await getUser(session?.user?.email ?? '');
-  const fetchedHistory = await getUserHistory(user?.id ?? '');
-  const allProjects = await getUserProjects(user?.id ?? '');
+  const fetchedUser = await getUser(session?.user?.email ?? '');
+  const fetchedHistory = await getUserHistory(fetchedUser?.id ?? '');
+  const allProjects = await getUserProjects(fetchedUser?.id ?? '');
   const fetchedProjects =
     allProjects?.filter((project: Project) => project?.type === 'project') ??
     null;
@@ -463,7 +469,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       fetchedHistory,
       fetchedProjects,
       fetchedCompetitions,
-      user,
+      fetchedUser,
       session
     }
   };

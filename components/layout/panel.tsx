@@ -105,7 +105,8 @@ const Panel = ({
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          project: { ...activeProject }
+          project: { ...activeProject },
+          userId: activeProject?.userId
         })
       });
       const updateResponse = (await response.json()) as {

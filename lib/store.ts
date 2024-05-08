@@ -4,6 +4,7 @@ import { competitionsSlice } from 'src/redux/slice/competitionsSlice'
 import { gptSettingsSlice } from 'src/redux/slice/gptSettingsSlice'
 import { historySlice } from 'src/redux/slice/historySlice'
 import { projectsSlice } from 'src/redux/slice/projectsSlice'
+import { userSlice } from 'src/redux/slice/userSlice'
 
 export const makeStore = () => {
   return configureStore({
@@ -12,6 +13,7 @@ export const makeStore = () => {
         competitions: competitionsSlice?.reducer,
         gptSettings: gptSettingsSlice?.reducer,
         history: historySlice?.reducer,
+        user: userSlice?.reducer,
         [apiSlice.reducerPath]: apiSlice.reducer,
     }
   })

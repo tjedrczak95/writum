@@ -15,14 +15,6 @@ import { Avatar } from 'flowbite-react';
 import { ModalType } from './settingsModal';
 import { ObjectId } from 'bson';
 
-interface FileItemProps {
-  fileName: string;
-  fileType: string;
-  addedBy: string;
-  imageSrc: string;
-  deleteImageSrc: string;
-}
-
 const ICON_WIDTH = 20;
 
 interface MenuElement {
@@ -99,12 +91,16 @@ const ProjectSettings = ({
     const formData = { ...getValues() };
     let newFileURL = '';
     if (file) {
-      const response = await fetch('/api/files', {
+      const response = await fetch('/api/file', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ filename: file.name, contentType: file.type })
+        body: JSON.stringify({
+          filename:
+            activeProject?.userId + '/' + activeProject?._id + '/' + file.name,
+          contentType: file.type
+        })
       });
 
       if (response.ok) {
@@ -122,7 +118,13 @@ const ProjectSettings = ({
         });
 
         if (uploadResponse.ok) {
-          newFileURL = url + file?.name;
+          newFileURL =
+            url +
+            activeProject?.userId +
+            '/' +
+            activeProject?._id +
+            '/' +
+            file?.name;
           setFile(undefined);
         } else {
           console.error('S3 Upload Error:', uploadResponse);
@@ -139,8 +141,7 @@ const ProjectSettings = ({
       }
     }
     if (addMode) {
-      formData.type =
-        isCompetition ? 'competition' : 'project';
+      formData.type = isCompetition ? 'competition' : 'project';
       formData.userId = user?.id;
     }
     formData.image = newFileURL === '' ? formData?.image : newFileURL;
@@ -187,21 +188,6 @@ const ProjectSettings = ({
       toast?.error(`Wystąpił błąd`);
     }
   };
-
-  // const setActiveProject = (project: Project) => {
-  //   setActiveProjectID(_id);
-  //   let newProject = (isCompetition ? competitions : projects)?.find(
-  //     (project: Project) => project?._id === _id
-  //   );
-  //   if (newProject) {
-  //     setValue('_id', newProject?._id);
-  //     setValue('image', newProject?.image);
-  //     setValue('industry', newProject?.industry);
-  //     setValue('name', newProject?.name);
-  //     setValue('type', newProject?.type);
-  //     setValue('userId', newProject?.userId);
-  //   }
-  // };
 
   const [menuPosition, setMenuPosition] = useState('info');
   return (

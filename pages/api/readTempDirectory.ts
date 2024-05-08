@@ -1,10 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import * as fss from 'fs';
-import path from 'path';
 import {
   LlamaParseReader,
   MongoDBAtlasVectorSearch,
-  SimpleDirectoryReader,
   VectorStoreIndex,
   serviceContextFromDefaults,
   storageContextFromDefaults
@@ -12,10 +10,9 @@ import {
 import { MongoClient } from 'mongodb';
 import clientPromise from '@/lib/mongodb';
 import { Project, updateProject } from '@/lib/api/project';
-import { json } from 'stream/consumers';
-
 interface Input {
   project: Project;
+  userId: string;
 }
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -25,7 +22,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   const targetPath = `/tmp/`;
   let filePatchs: string[] = fss.readdirSync(targetPath);
-  const { project }: Input = req.body;
+  const { project, userId }: Input = req.body;
   const documentIds: string[] = [];
   let status = 200,
     resultBody = {
@@ -47,6 +44,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const serviceContext = serviceContextFromDefaults();
     filePatchs?.forEach(async (file, index) => {
       const documentsLama = await readerLLama?.loadData(targetPath + file);
+      documentsLama[0].metadata = {...documentsLama[0].metadata, userId: userId };
       let llamaIds = documentsLama?.map((doc) => doc?.id_);
       documentIds.push(...llamaIds);
       fss.rmSync(targetPath + file, { recursive: true, force: true });

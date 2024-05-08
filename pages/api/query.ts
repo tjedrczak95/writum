@@ -5,9 +5,46 @@ import {
   VectorStoreIndex,
   serviceContextFromDefaults,
   ContextChatEngine,
-  ChatHistory
+  ChatHistory,
+  MetadataFilters,
+  VectorIndexRetriever,
+  RetrieveParams,
+  NodeWithScore
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
+
+export type VectorAppIndexRetrieverOptions = {
+  index: VectorStoreIndex;
+  similarityTopK?: number;
+  imageSimilarityTopK?: number;
+  preFilters?: MetadataFilters;
+};
+
+export class VectorAppIndexRetriever extends VectorIndexRetriever {
+  constructor({
+    index,
+    similarityTopK,
+    imageSimilarityTopK,
+    preFilters
+  }: VectorAppIndexRetrieverOptions) {
+    super({ index, similarityTopK, imageSimilarityTopK });
+    this.preFilters = preFilters;
+  }
+  async retrieve({ query }: RetrieveParams): Promise<NodeWithScore[]> {
+    const filter = this?.preFilters;
+    const nodesWithScores = await super.retrieve({ query, preFilters: filter });
+    return nodesWithScores;
+  }
+}
+export interface VectorAppIndexRetriever {
+  preFilters?: MetadataFilters;
+  constructor({
+    index,
+    similarityTopK,
+    imageSimilarityTopK,
+    preFilters
+  }: VectorAppIndexRetrieverOptions): VectorAppIndexRetriever;
+}
 
 export const GPT_SETTINGS: Partial<OpenAI> = {
   model: 'gpt-4-turbo',
@@ -20,6 +57,7 @@ export const GPT_SETTINGS: Partial<OpenAI> = {
 interface Input {
   query: string;
   chatHistory?: ChatHistory;
+  userId: string;
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -28,7 +66,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const { query, chatHistory }: Input = req.body;
+  const { query, chatHistory, userId }: Input = req.body;
   if (query) {
     const vector_store = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
@@ -41,8 +79,21 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       vector_store,
       serviceContext
     );
-    const retriever = vector_store_index?.asRetriever();
-    retriever.similarityTopK = 3;
+    const metadataFilters: MetadataFilters = {
+      filters: [
+        {
+          key: 'userId',
+          value: userId,
+          filterType: 'ExactMatch'
+        }
+      ]
+    };
+    const retriever = new VectorAppIndexRetriever({
+      index: vector_store_index,
+      similarityTopK: 3,
+      preFilters: metadataFilters
+    });
+
     const chat_store = new SimpleChatStore();
     const chatEngine = new ContextChatEngine({
       retriever: retriever,
