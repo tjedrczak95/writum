@@ -2,11 +2,15 @@ import { DocumentIcon, TrashIcon } from '@heroicons/react/solid';
 import { Button } from 'flowbite-react';
 
 export interface FileCardProps {
-  file: File;
-  deleteFile: (file: File) => void;
+  fileName: string;
 }
 
-const FileCard = ({ file, deleteFile }: FileCardProps) => (
+const FileCard = ({ fileName }: FileCardProps) => {
+  const deleteFile = (filename: string) =>
+    {
+      console?.log('a');
+    }
+  return(
   <div className="flex gap-4 items-start px-3 py-2.5 h-full mt-2 rounded-xl border border-fuchsia-900 border-solid bg-neutral-700">
     <Button
       className="bg-fuchsia-900 h-full p-2 hover:bg-fuchsia-900"
@@ -16,14 +20,14 @@ const FileCard = ({ file, deleteFile }: FileCardProps) => (
     </Button>
     <div className="flex flex-col w-full">
       <div className="flex gap-5 justify-between text-xs text-white whitespace-nowrap">
-        <div>{file.name}</div>
-        <button onClick={() => deleteFile(file)}>
+        <div>{fileName}</div>
+        <button onClick={() => deleteFile(fileName)}>
           <TrashIcon width={15} color="#de59ff" />
         </button>
       </div>
-      <div className="mt-2.5 text-xs text-fuchsia-500">{file.type}</div>
+      <div className="mt-2.5 text-xs text-fuchsia-500">PDF</div>
     </div>
-  </div>
-);
+  </div>)
+};
 
 export default FileCard;

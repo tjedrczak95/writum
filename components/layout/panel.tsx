@@ -9,27 +9,52 @@ import { Button, Modal } from 'flowbite-react';
 import { RootState } from '@/lib/store';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { History, setHistory } from 'src/redux/slice/historySlice';
+import CompetitionCard from './competitionCard';
+import { ModalType } from './settingsModal';
+import ProjectSettings from './projectSettings';
+import { ObjectId } from 'bson';
 
 interface PanelProps {
-  openChooseProject: () => void;
-  openAddProject: () => void;
+  setActiveProject: (project: Project) => void;
   activeProject: Project | null;
+  deleteProject?: (_id: string | ObjectId, type: string) => void;
 }
 
 const Panel = ({
-  openChooseProject,
   activeProject,
-  openAddProject
+  setActiveProject,
+  deleteProject
 }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { history } = useAppSelector((state: RootState) => state?.history);
-  const currentHistory = history?.filter((history) => history?.projectId === activeProject?._id);
+  const currentHistory = history?.filter(
+    (history) => history?.projectId === activeProject?._id
+  );
   const dispatch = useAppDispatch();
   const { data: session } = useSession();
   const [toggleModal, setToggleModal] = useState(false);
   const [modalTitle, setModalTitle] = useState('Historia czatu');
-  const [modalMode, setModalMode] = useState<'history' | 'files' | 'general'>();
+  const [modalType, setModalType] = useState<ModalType>('project');
+
+  const openProjectSettings = () => {
+    setModalTitle('');
+    setModalType('project');
+    setToggleModal(true);
+  };
+
+  const openChooseProject = () => {
+    setModalType('chooseProject');
+    setModalTitle('Wybierz projekt');
+    setToggleModal(true);
+  };
+
+  const openAddProject = () => {
+    setModalType('addProject');
+    setToggleModal(false);
+    setToggleModal(true);
+  };
+
   const ref = useRef<HTMLInputElement>(null);
   const deleteFile = (file: File) => {
     let fileToDelete = files?.find((f: File) => f?.name === file?.name);
@@ -39,9 +64,11 @@ const Panel = ({
     let elementToDelete = history?.find(
       (he: History) => he?._id === historyElement?._id
     );
-    dispatch(setHistory(
-      history?.filter((he: History) => he?._id !== elementToDelete?._id)
-    ));
+    dispatch(
+      setHistory(
+        history?.filter((he: History) => he?._id !== elementToDelete?._id)
+      )
+    );
     const result = await fetch('/api/history', {
       method: 'DELETE',
       headers: {
@@ -72,7 +99,7 @@ const Panel = ({
 
   const openHistory = () => {
     setModalTitle('Historia czatu');
-    setModalMode('history');
+    setModalType('history');
     setToggleModal(true);
   };
 
@@ -140,7 +167,7 @@ const Panel = ({
           <Button
             onClick={() => openChooseProject()}
             className="text-sm text-right text-fuchsia-500 underline hover:bg-none"
-            color='none'
+            color="none"
           >
             Zmień projekt
           </Button>
@@ -158,14 +185,11 @@ const Panel = ({
             </Button>
           ))}
         {activeProject && (
-          <div className="flex gap-5 text-sm">
-            <img
-              src={activeProject?.image}
-              alt=""
-              className="shrink-0 rounded-full border border-fuchsia-500 border-solid aspect-square w-[34px]"
-            />
-            <div className="my-auto">{activeProject?.name}</div>
-          </div>
+          <CompetitionCard
+            project={activeProject}
+            openCompetitionSettings={openProjectSettings}
+            active={false}
+          />
         )}
       </section>
       <hr className="shrink-0 mt-5 h-px bg-black" />
@@ -207,9 +231,6 @@ const Panel = ({
           onChange={() => loadFiles()}
         />
       </section>
-      {files?.map((file, index) => (
-        <FileCard key={index} file={file} deleteFile={deleteFile} />
-      ))}
       <Button
         className="rounded-2xl text-white bg-fuchsia-800 hover:bg-fuchsia-900 h-11 mt-5 flex flex-row items-center justify-center font-bold"
         color="fuchsia"
@@ -226,14 +247,53 @@ const Panel = ({
         show={toggleModal}
         onClose={() => setToggleModal(false)}
         title={modalTitle}
-        size="md"
+        size={
+          modalType === 'project' || modalType === 'addProject' ? '6xl' : 'lg'
+        }
         className="bg-zinc-800 bg-opacity-50"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black">
           <div className="flex flex-col items-center justify-center gap-5">
             <h3 className="text-white font-bold">{modalTitle}</h3>
-            {modalMode === 'history' &&
+            {modalType === 'addProject' && (
+              <ProjectSettings
+                type={modalType}
+                setActiveProject={setActiveProject}
+                setToggleModal={setToggleModal}
+              />
+            )}
+            {modalType === 'project' && projects && (
+              <ProjectSettings
+                type={modalType}
+                activeProject={activeProject}
+                setActiveProject={setActiveProject}
+              />
+            )}
+            {modalType === 'chooseProject' && projects && (
+              <>
+                <div className="flex flex-col mt-10 min-w-[50%] max-w-fit gap-5 justify-center items-center">
+                  {projects?.map((project, index) => (
+                    <CompetitionCard
+                      key={index}
+                      project={project}
+                      active={activeProject?._id === project?._id}
+                      className="items-center justify-center h-14"
+                      setActiveProject={setActiveProject}
+                      deleteProject={deleteProject}
+                    />
+                  ))}
+                  <Button
+                    onClick={() => openAddProject()}
+                    className="bg-fuchsia-800 w-full h-14 hover:bg-fuchsia-900 text-white font-bold items-center justify-center"
+                    color="none"
+                  >
+                    <p>Dodaj nowy</p>
+                  </Button>
+                </div>
+              </>
+            )}
+            {modalType === 'history' &&
               history?.map((historyElement, index) => (
                 <HistoryCard
                   key={index}

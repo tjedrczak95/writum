@@ -70,18 +70,6 @@ const Dashboard = ({
   const [value, setValue] = useState('');
   // const { projects } = useSelector((state: RootState) => state.projects);
 
-  const openProjectSettings = () => {
-    setModalTitle('');
-    setModalType('project');
-    setToggleModal(true);
-  };
-
-  const openChooseProject = () => {
-    setModalType('chooseProject');
-    setModalTitle('Wybierz projekt');
-    setToggleChooseModal(true);
-  };
-
   const openChooseCompetition = () => {
     setModalTitle('Wybierz konkurs');
     setModalType('chooseCompetition');
@@ -91,13 +79,6 @@ const Dashboard = ({
   const openAddCompetition = () => {
     setModalTitle('Dodaj konkurs');
     setModalType('addCompetition');
-    setToggleChooseModal(false);
-    setToggleModal(true);
-  };
-
-  const openAddProject = () => {
-    setModalTitle('Dodaj projekt');
-    setModalType('addProject');
     setToggleChooseModal(false);
     setToggleModal(true);
   };
@@ -258,9 +239,9 @@ const Dashboard = ({
   return (
     <div className="gap-5 flex md:flex-row flex-col w-full p-5 h-screen">
       <Panel
-        openChooseProject={openChooseProject}
         activeProject={activeProject}
-        openAddProject={openAddProject}
+        setActiveProject={setActiveProject}
+        deleteProject={deleteProject}
       />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div>
@@ -356,13 +337,6 @@ const Dashboard = ({
         <Modal.Header className="bg-transparent border-0 absolute right-0" />
         <Modal.Body className="bg-black rounded items-center justify-center flex">
           <>
-            {modalType === 'project' && projects && (
-              <ProjectSettings
-                type={modalType}
-                activeProject={activeProject}
-                setActiveProject={setActiveProject}
-              />
-            )}
             {modalType === 'competition' && competitions && (
               <ProjectSettings
                 type={modalType}
@@ -374,13 +348,6 @@ const Dashboard = ({
               <ProjectSettings
                 type={modalType}
                 setActiveProject={setActiveCompetition}
-                setToggleModal={setToggleModal}
-              />
-            )}
-            {modalType === 'addProject' && (
-              <ProjectSettings
-                type={modalType}
-                setActiveProject={setActiveProject}
                 setToggleModal={setToggleModal}
               />
             )}
@@ -411,27 +378,6 @@ const Dashboard = ({
                 ))}
                 <Button
                   onClick={() => openAddCompetition()}
-                  className="bg-fuchsia-800 w-full h-14 hover:bg-fuchsia-900 text-white font-bold items-center justify-center"
-                  color="none"
-                >
-                  <p>Dodaj nowy</p>
-                </Button>
-              </>
-            )}
-            {modalType === 'chooseProject' && projects && (
-              <>
-                {projects?.map((project, index) => (
-                  <CompetitionCard
-                    key={index}
-                    project={project}
-                    active={activeProject?._id === project?._id}
-                    className="items-center justify-center h-14"
-                    setActiveProject={changeActiveProject}
-                    deleteProject={deleteProject}
-                  />
-                ))}
-                <Button
-                  onClick={() => openAddProject()}
                   className="bg-fuchsia-800 w-full h-14 hover:bg-fuchsia-900 text-white font-bold items-center justify-center"
                   color="none"
                 >

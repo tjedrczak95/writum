@@ -14,6 +14,7 @@ import { setCompetitions } from 'src/redux/slice/competitionsSlice';
 import { Avatar } from 'flowbite-react';
 import { ModalType } from './settingsModal';
 import { ObjectId } from 'bson';
+import FilesModalPage from './filesModalPage';
 
 const ICON_WIDTH = 20;
 
@@ -189,7 +190,7 @@ const ProjectSettings = ({
     }
   };
 
-  const [menuPosition, setMenuPosition] = useState('info');
+  const [menuPosition, setMenuPosition] = useState<string>('info');
   return (
     <div className="w-full flex flex-row gap-10">
       <div className="flex flex-col w-fit h-fit">
@@ -246,20 +247,23 @@ const ProjectSettings = ({
         </div>
       </div>
       <div className="w-[80%]">
-        {(activeProject || addMode) && (
-          <InfoModalPage
-            type={type}
-            register={register}
-            submitHandler={submitHandler}
-            handleSubmit={handleSubmit}
-            setFile={setFile}
-            loading={loading}
-            getValues={getValues}
-            reset={reset}
-            edit={edit}
-            setEdit={setEdit}
-          />
-        )}
+        {(activeProject || addMode) &&
+          (menuPosition === 'info' ? (
+            <InfoModalPage
+              type={type}
+              register={register}
+              submitHandler={submitHandler}
+              handleSubmit={handleSubmit}
+              setFile={setFile}
+              loading={loading}
+              getValues={getValues}
+              reset={reset}
+              edit={edit}
+              setEdit={setEdit}
+            />
+          ) : (
+            <FilesModalPage type={type} project={activeProject} />
+          ))}
       </div>
     </div>
   );
