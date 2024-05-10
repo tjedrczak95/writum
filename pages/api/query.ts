@@ -9,7 +9,8 @@ import {
   MetadataFilters,
   VectorIndexRetriever,
   RetrieveParams,
-  NodeWithScore
+  NodeWithScore,
+  Settings
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -45,15 +46,15 @@ export interface VectorAppIndexRetriever {
     preFilters
   }: VectorAppIndexRetrieverOptions): VectorAppIndexRetriever;
 }
-
 export const GPT_SETTINGS: Partial<OpenAI> = {
-  model: 'gpt-4-turbo',
-  temperature: 0.6,
+  model: 'gpt-3.5-turbo',
+  temperature: 0,
   maxTokens: 50,
   topP: 0.8,
   timeout: 10
 };
-
+const llm = new OpenAI({ ...GPT_SETTINGS });
+Settings.llm = llm;
 interface Input {
   query: string;
   chatHistory?: ChatHistory;
@@ -73,8 +74,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       collectionName: 'indexes',
       indexName: 'vector_index'
     });
-    const llm = new OpenAI({ ...GPT_SETTINGS });
-    const serviceContext = await serviceContextFromDefaults({ llm: llm });
+    const serviceContext = await serviceContextFromDefaults({llm: llm});
     const vector_store_index = await VectorStoreIndex.fromVectorStore(
       vector_store,
       serviceContext
@@ -82,7 +82,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const metadataFilters: MetadataFilters = {
       filters: [
         {
-          key: 'userId',
+          key: 'metadata.userId',
           value: userId,
           filterType: 'ExactMatch'
         }

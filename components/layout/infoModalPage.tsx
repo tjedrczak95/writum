@@ -88,19 +88,21 @@ const InfoModalPage = ({
       <input
         {...register('name')}
         disabled={!edit}
+        required
         className="flex justify-center items-start p-2 text-md text-white rounded-xl bg-neutral-700 w-full border-none"
       />
       <h2 className="text-white max-md:max-w-full">Dla kogo</h2>
       <input
         disabled={!edit}
         {...register('industry')}
+        required
         className="flex justify-center items-start p-2 text-md text-white rounded-xl bg-neutral-700 w-full border-none"
       />
       <div className="flex flex-row justify-between items-center">
         <div className="flex flex-col gap-5">
           <div className="flex flex-row gap-5">
             <h3 className="text-white max-md:max-w-full items-center">Ikona</h3>
-            {edit && (
+            {(edit && !addMode) && (
               <button
                 type="button"
                 onClick={(e) => openFileDialog(e)}

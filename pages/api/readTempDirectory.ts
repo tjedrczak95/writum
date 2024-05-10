@@ -3,6 +3,8 @@ import * as fss from 'fs';
 import {
   LlamaParseReader,
   MongoDBAtlasVectorSearch,
+  PDFReader,
+  SimpleDirectoryReader,
   VectorStoreIndex,
   serviceContextFromDefaults,
   storageContextFromDefaults
@@ -30,7 +32,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       message: 'Pomyślnie wgrano pliki do bazy danych'
     };
   try {
-    const readerLLama = new LlamaParseReader({ resultType: 'markdown' });
+    const readerLLama = new PDFReader();
     const mongodb_client: MongoClient = await clientPromise;
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
@@ -43,11 +45,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     const serviceContext = serviceContextFromDefaults();
     filePatchs?.forEach(async (file, index) => {
-      const documentsLama = await readerLLama?.loadData(targetPath + file);
-      documentsLama[0].metadata = {
-        ...documentsLama[0].metadata,
-        userId: userId
-      };
+      let documentsLama = await readerLLama?.loadData(targetPath + file);
+      documentsLama?.forEach((document, index) => {
+        console?.log(index);
+        documentsLama[index].metadata = {
+          ...documentsLama[index].metadata,
+          userId: userId
+        };
+        console?.log(documentsLama[index]);
+      });
       let llamaIds = documentsLama?.map((doc) => doc?.metadata?.file_path);
       documentIds.push(...llamaIds);
       fss.rmSync(targetPath + file, { recursive: true, force: true });

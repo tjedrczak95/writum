@@ -272,7 +272,7 @@ const Panel = ({
             )}
             {modalType === 'chooseProject' && projects && (
               <>
-                <div className="flex flex-col mt-10 min-w-[50%] max-w-fit gap-5 justify-center items-center">
+                <div className="flex flex-col mt-10 min-w-[50%] max-w-[50%] gap-5 justify-center items-center">
                   {projects?.map((project, index) => (
                     <CompetitionCard
                       key={index}

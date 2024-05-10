@@ -98,14 +98,15 @@ const Dashboard = ({
   };
 
   const deleteProject = async (_id: string | ObjectId, type: string) => {
-    setToggleModal(!toggleModal);
     const result = await fetch('/api/project', {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        _id
+        project: type === 'project' ? projects?.find((project) => project?._id === _id) : competitions?.find((competition) => competition?._id === _id),
+        _id,
+        userId: user?.id
       })
     });
     if (result?.ok) {
@@ -142,8 +143,8 @@ const Dashboard = ({
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        query,
-        currentChatHistory,
+        query: query + ' Nazwa projektu: ' + activeProject?.name,
+        chatHistory: currentChatHistory,
         userId: activeProject?.userId
       })
     });
@@ -167,7 +168,7 @@ const Dashboard = ({
     setMessage(undefined);
     setSended(true);
     let newHistoryEntry: History;
-    let newHistory = history;
+    let newHistory = [...history];
     if (currentChatHistory && activeProject) {
       newHistoryEntry = {
         ...currentChatHistory,
@@ -362,7 +363,7 @@ const Dashboard = ({
       >
         <Modal.Header className="bg-transparent border-0 absolute right-0" />
         <Modal.Body className="bg-black rounded items-center justify-center flex">
-          <div className="flex flex-col gap-5 min-w-[50%] max-w-fit justify-center items-center">
+          <div className="flex flex-col gap-5 min-w-[50%] max-w-[50%] justify-center items-center">
             <h3 className="text-white font-bold">{modalTitle}</h3>
             {modalType === 'chooseCompetition' && competitions && (
               <>

@@ -55,6 +55,7 @@ const ProjectSettings = ({
 }: ProjectSettingsProps) => {
   const isCompetition = type?.toLowerCase()?.includes('competition');
   const { projects } = useAppSelector((state: RootState) => state?.projects);
+  const { user } = useAppSelector((state: RootState) => state?.user);
   const { competitions } = useAppSelector(
     (state: RootState) => state?.competitions
   );
@@ -67,7 +68,6 @@ const ProjectSettings = ({
   const [edit, setEdit] = useState<boolean>(addMode);
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
-  const user: any = session?.user;
 
   const { register, handleSubmit, getValues, setValue, reset } =
     useForm<Project>({
@@ -98,17 +98,15 @@ const ProjectSettings = ({
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          filename:
-            activeProject?.userId + '/' + activeProject?._id + '/' + file.name,
+          fileName: user?.id + '/' + getValues()?.name + '/' + file.name,
           contentType: file.type
         })
       });
 
       if (response.ok) {
         const { url, fields } = await response.json();
-
         const formData = new FormData();
-        Object.entries(fields).forEach(([key, value]) => {
+        Object?.entries(fields).forEach(([key, value]) => {
           formData.append(key, value as string);
         });
         formData.append('file', file);
@@ -120,12 +118,7 @@ const ProjectSettings = ({
 
         if (uploadResponse.ok) {
           newFileURL =
-            url +
-            activeProject?.userId +
-            '/' +
-            activeProject?._id +
-            '/' +
-            file?.name;
+            url + user?.id + '/' + getValues().name + '/' + file?.name;
           setFile(undefined);
         } else {
           console.error('S3 Upload Error:', uploadResponse);
@@ -262,7 +255,12 @@ const ProjectSettings = ({
               setEdit={setEdit}
             />
           ) : (
-            <FilesModalPage type={type} project={activeProject} />
+            <FilesModalPage
+              type={type}
+              project={getValues()}
+              setValue={setValue}
+              getValues={getValues}
+            />
           ))}
       </div>
     </div>

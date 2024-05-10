@@ -34,21 +34,19 @@ const CompetitionCard = ({
       )}
     >
       <div
-        className="flex flex-row justify-between items-center grow gap-3"
+        className="flex flex-row justify-between items-center grow gap-3 truncate"
         onClick={() => setActiveProject && project && setActiveProject(project)}
       >
         {!project?.image ? (
           <PhotographIcon width={20} />
         ) : (
-          <Avatar
-            img={project?.image}
+          <img
+            src={project?.image}
             alt=""
-            size="sm"
-            className="rounded-full border border-fuchsia-500 border-solid"
-            rounded
+            className="rounded-full border border-fuchsia-500 border-solid w-7 h-7"
           />
         )}
-        <h3 className="flex-auto self-stretch my-auto">{project?.name}</h3>
+        <h3 className="flex-auto self-stretch my-auto truncate">{project?.name}</h3>
       </div>
       {openCompetitionSettings && (
         <button onClick={() => openCompetitionSettings()}>
