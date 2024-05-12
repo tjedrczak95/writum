@@ -34,11 +34,11 @@ const CompetitionCard = ({
       )}
     >
       <div
-        className="flex flex-row justify-between items-center grow gap-3 truncate"
+        className="flex flex-row justify-between items-center grow gap-3 w-1/6"
         onClick={() => setActiveProject && project && setActiveProject(project)}
       >
         {!project?.image ? (
-          <PhotographIcon width={20} />
+          <PhotographIcon className='w-fit max-w-7' />
         ) : (
           <img
             src={project?.image}
@@ -46,7 +46,7 @@ const CompetitionCard = ({
             className="rounded-full border border-fuchsia-500 border-solid w-7 h-7"
           />
         )}
-        <h3 className="flex-auto self-stretch my-auto truncate">{project?.name}</h3>
+        <h3 className="flex-auto self-stretch my-auto truncate w-fit">{project?.name}</h3>
       </div>
       {openCompetitionSettings && (
         <button onClick={() => openCompetitionSettings()}>
@@ -56,6 +56,7 @@ const CompetitionCard = ({
       {deleteProject && (
         <button
           onClick={() => deleteProject(project?._id ?? '', project?.type ?? '')}
+          className='w-7 justify-end flex'
         >
           <TrashIcon width={20} color="#de59ff" />
         </button>

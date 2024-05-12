@@ -6,6 +6,22 @@ import StoreProvider from '@/components/StoreProvider';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+export interface GPT_Settings
+{
+  model: string,
+  temperature?: number,
+  topP?: number,
+  maxRetries?: number,
+}
+
+export const DEFAULT_GPT_SETTINGS: GPT_Settings =
+{
+  model: 'gpt-3.5-turbo-16k',
+  temperature: 0.5,
+  topP: 0.5,
+  maxRetries: 10,
+};
+
 export default function MyApp({
   Component,
   pageProps

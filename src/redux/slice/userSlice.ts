@@ -17,7 +17,13 @@ export const initialState: UserState = {
     image: '',
     settings: {
         activeCompetition: '',
-        activeProject: ''
+        activeProject: '',
+        gptSettings: {
+          model: 'gpt-3.5-turbo',
+          maxRetries: 10,
+          temperature: 0.5,
+          topP: 0.5
+        }
     },
     username: '',
     verified: false

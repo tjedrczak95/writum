@@ -1,17 +1,15 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import * as fss from 'fs';
 import {
-  LlamaParseReader,
   MongoDBAtlasVectorSearch,
   PDFReader,
-  SimpleDirectoryReader,
+  Settings,
   VectorStoreIndex,
   serviceContextFromDefaults,
   storageContextFromDefaults
 } from 'llamaindex';
-import { MongoClient } from 'mongodb';
-import clientPromise from '@/lib/mongodb';
 import { Project, updateProject } from '@/lib/api/project';
+import OpenAI from 'openai';
 interface Input {
   project: Project;
   userId: string;
@@ -26,6 +24,13 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   let filePatchs: string[] = fss.readdirSync(targetPath);
   const { project, userId }: Input = req.body;
   const documentIds: string[] = [];
+const openai = new OpenAI();
+ 
+  const assistant = await openai.beta.assistants.create({    name: "Financial Analyst Assistant",
+    instructions: "You are an expert financial analyst. Use you knowledge base to answer questions about audited financial statements.",
+    model: "gpt-4-turbo",
+    tools: [{ type: "file_search" }],
+  });
   let status = 200,
     resultBody = {
       status: 'ok',
@@ -33,7 +38,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     };
   try {
     const readerLLama = new PDFReader();
-    const mongodb_client: MongoClient = await clientPromise;
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
       collectionName: 'indexes',
@@ -43,16 +47,16 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       vectorStore: atlas_vector_search
     });
 
-    const serviceContext = serviceContextFromDefaults();
+    const serviceContext = serviceContextFromDefaults({chunkOverlap: Settings.chunkOverlap, chunkSize: Settings.chunkSize, embedModel: Settings.embedModel, llm: Settings.llm});
     filePatchs?.forEach(async (file, index) => {
       let documentsLama = await readerLLama?.loadData(targetPath + file);
       documentsLama?.forEach((document, index) => {
-        console?.log(index);
         documentsLama[index].metadata = {
           ...documentsLama[index].metadata,
-          userId: userId
+          userId: userId,
+          projectId: project?.type === 'project' ? project?._id : undefined,
+          competitionId: project?.type === 'competition' ? project?._id : undefined
         };
-        console?.log(documentsLama[index]);
       });
       let llamaIds = documentsLama?.map((doc) => doc?.metadata?.file_path);
       documentIds.push(...llamaIds);
@@ -65,15 +69,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           documentIds: documentIds
         };
         await updateProject(newProjectObject);
-        res.status(status).json(resultBody);
       }
-      const vector_store_index = await VectorStoreIndex.fromDocuments(
+      await VectorStoreIndex.fromDocuments(
         documentsLama,
         {
           storageContext,
           serviceContext
         }
       );
+      res.status(status).json(resultBody);
     });
   } catch (err) {
     status = 500;

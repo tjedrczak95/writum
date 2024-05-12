@@ -1,4 +1,3 @@
-import ExampleItem from '@/components/exampleItem';
 import Chat from '@/components/layout/chat';
 import CompetitionCard from '@/components/layout/competitionCard';
 import { MessageProps } from '@/components/layout/message';
@@ -29,10 +28,22 @@ import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
 import { Button, Modal } from 'flowbite-react';
 import { History, Message, setHistory } from 'src/redux/slice/historySlice';
 import { setUser } from 'src/redux/slice/userSlice';
+import {
+  MarkdownNodeParser,
+  OpenAI,
+  OpenAIEmbedding,
+  Settings
+} from 'llamaindex';
+import { DEFAULT_GPT_SETTINGS } from './_app';
 
 interface ChatHistoryResponse {
   messages: Message[];
   messagesBefore: number;
+}
+
+interface ProjectDeletedFlag {
+  type: string;
+  deleted: boolean;
 }
 
 const Dashboard = ({
@@ -56,7 +67,6 @@ const Dashboard = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const dispatch = useAppDispatch();
   const [messages, setMessages] = useState<MessageProps[]>([]);
-  const [userHistory, setUserHistory] = useState<History[] | null>(history);
   const [currentChatHistory, setCurrentChatHistory] =
     useState<ChatHistoryResponse | null>(null);
   const [message, setMessage] = useState<MessageProps>();
@@ -67,6 +77,10 @@ const Dashboard = ({
   const [toggleSettingsModal, setToggleSettingsModal] = useState(false);
   const [modalTitle, setModalTitle] = useState<string>();
   const [modalType, setModalType] = useState<ModalType>('project');
+  const [projectDeleted, setProjectDeleted] = useState<ProjectDeletedFlag>({
+    deleted: false,
+    type: 'project'
+  });
   const [value, setValue] = useState('');
   // const { projects } = useSelector((state: RootState) => state.projects);
 
@@ -104,13 +118,15 @@ const Dashboard = ({
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        project: type === 'project' ? projects?.find((project) => project?._id === _id) : competitions?.find((competition) => competition?._id === _id),
+        project:
+          type === 'project'
+            ? projects?.find((project) => project?._id === _id)
+            : competitions?.find((competition) => competition?._id === _id),
         _id,
         userId: user?.id
       })
     });
     if (result?.ok) {
-      toast.success('Pomyślnie usunięto');
       dispatch(
         type === 'project'
           ? setProjects(
@@ -122,12 +138,18 @@ const Dashboard = ({
               )
             )
       );
+      setProjectDeleted({ deleted: true, type: type });
+      toast.success('Pomyślnie usunięto');
     } else {
       toast.error('Wystąpił błąd');
     }
   };
 
   const sendMessage = async () => {
+    if (!activeProject || !activeCompetition) {
+      toast.error('Brak aktywnego projektu bądź konkursu!');
+      return;
+    }
     const query = inputRef?.current?.value;
     let newMessage: MessageProps = {
       message: query ?? '',
@@ -143,7 +165,7 @@ const Dashboard = ({
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        query: query + ' Nazwa projektu: ' + activeProject?.name,
+        query: query,
         chatHistory: currentChatHistory,
         userId: activeProject?.userId
       })
@@ -177,7 +199,6 @@ const Dashboard = ({
         projectId: activeProject?._id?.toString()
       };
       newHistory?.push(newHistoryEntry);
-      setUserHistory(newHistory);
 
       const result = await fetch('/api/history', {
         method: 'POST',
@@ -206,6 +227,18 @@ const Dashboard = ({
       setSended(false);
     }
   }, [message, messages, activeProject, activeCompetition]);
+
+  useEffect(() => {
+    if (projectDeleted?.deleted) {
+      projectDeleted?.type === 'project'
+        ? projects?.length > 0
+          ? setActiveProject(projects[0])
+          : setActiveProject(null)
+        : competitions?.length > 0
+        ? setActiveCompetition(competitions[0])
+        : setActiveCompetition(null);
+    }
+  }, [projects, competitions, projectDeleted]);
 
   useEffect(() => {
     fetchedProjects !== projects &&
@@ -243,12 +276,13 @@ const Dashboard = ({
         activeProject={activeProject}
         setActiveProject={setActiveProject}
         deleteProject={deleteProject}
+        activeCompetition={activeCompetition}
       />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
-        <div>
+        <div className="w-full">
           <div className="flex flex-row w-full">
             <div className="grow flex items-center justify-between p-8 text-xl font-bold text-white whitespace-nowrap rounded-3xl bg-zinc-800 h-20 max-md:px-5 max-md:max-w-full">
-              <div className="flex flex-row items-center">
+              <div className="flex flex-row items-center w-1/3">
                 <p className="mr-5">Konkurs: </p>
                 {activeCompetition && (
                   <CompetitionCard
@@ -289,12 +323,12 @@ const Dashboard = ({
               </RoundButton>
             </div>
           </div>
-          <h2 className="text-base text-neutral-600 my-5">Przykłady</h2>
+          {/* <h2 className="text-base text-neutral-600 my-5">Przykłady</h2>
           <div className="flex md:flex-row flex-col gap-5">
             {exampleData.map((example, index) => (
               <ExampleItem key={index} text={example.text} />
             ))}
-          </div>
+          </div> */}
         </div>
         <Chat messages={messages} loadingResponse={loadingResponse} />
         <div className="flex flex-col items-end justify-end w-full gap-3">
@@ -335,9 +369,10 @@ const Dashboard = ({
         size="6xl"
         className="bg-zinc-800 bg-opacity-50"
       >
-        <Modal.Header className="bg-transparent border-0 absolute right-0" />
-        <Modal.Body className="bg-black rounded items-center justify-center flex">
-          <>
+        <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
+        <Modal.Body className="bg-black">
+          <div className="flex flex-col items-center justify-center gap-5">
+            <h3></h3>
             {modalType === 'competition' && competitions && (
               <ProjectSettings
                 type={modalType}
@@ -352,7 +387,7 @@ const Dashboard = ({
                 setToggleModal={setToggleModal}
               />
             )}
-          </>
+          </div>
         </Modal.Body>
       </Modal>
       <Modal
@@ -361,7 +396,7 @@ const Dashboard = ({
         size="lg"
         className="bg-zinc-800 bg-opacity-50"
       >
-        <Modal.Header className="bg-transparent border-0 absolute right-0" />
+        <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black rounded items-center justify-center flex">
           <div className="flex flex-col gap-5 min-w-[50%] max-w-[50%] justify-center items-center">
             <h3 className="text-white font-bold">{modalTitle}</h3>
@@ -398,8 +433,22 @@ const Dashboard = ({
 };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
+  const embedModel = new OpenAIEmbedding({
+    model: 'text-embedding-3-large',
+    dimensions: 256
+  });
+
+  const nodeParser = new MarkdownNodeParser();
+  Settings.chunkOverlap = 400;
+  Settings.chunkSize = 800;
+  Settings.embedModel = embedModel;
+  Settings.nodeParser = nodeParser;
   const session = await getServerSession(context.req, context.res, authOptions);
   const fetchedUser = await getUser(session?.user?.email ?? '');
+  let llm = new OpenAI({
+    ...(fetchedUser?.settings?.gptSettings ?? DEFAULT_GPT_SETTINGS)
+  });
+  Settings.llm = llm;
   const fetchedHistory = await getUserHistory(fetchedUser?.id ?? '');
   const allProjects = await getUserProjects(fetchedUser?.id ?? '');
   const fetchedProjects =

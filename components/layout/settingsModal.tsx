@@ -2,9 +2,9 @@ import { Button, Label, Modal, RangeSlider, TextInput } from 'flowbite-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { RootState } from '@/lib/store';
 import { FormProvider, useForm } from 'react-hook-form';
-import { OpenAI } from 'llamaindex';
-import { setGptSettings } from 'src/redux/slice/gptSettingsSlice';
 import { toast } from 'react-toastify';
+import { GPT_Settings } from 'pages/_app';
+import { setUser } from 'src/redux/slice/userSlice';
 
 interface ModalProps {
   toggleModal: boolean;
@@ -27,18 +27,40 @@ export type ModalType =
   | 'addProject';
 
 const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
-  const { gptSettings } = useAppSelector(
-    (state: RootState) => state?.gptSettings
-  );
+  const { user } = useAppSelector((state: RootState) => state?.user);
   const dispatch = useAppDispatch();
-  const methods = useForm<Partial<OpenAI>>({
+  const methods = useForm<GPT_Settings>({
     defaultValues: {
-      ...gptSettings
+      ...user?.settings?.gptSettings
     }
   });
   const submitHandler = async () => {
-    dispatch(setGptSettings(methods?.getValues()));
-    toast.success('Zapisano ustawienia');
+    const result = await fetch('/api/user', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        user: {...user, settings: {...user?.settings, gptSettings: {...methods?.getValues()}}}
+      })
+    });
+
+    if(result?.ok)
+      {
+        dispatch(
+          setUser({
+            ...user,
+            settings: { ...user?.settings, gptSettings: methods?.getValues() }
+          })
+        );
+        toast.success('Zapisano ustawienia');
+      }
+      else
+      {
+        toast.error('Wystąpił błąd');
+        let error = await result?.json();
+        console.error(error);
+      }
     setToggleModal(false);
   };
   return (
@@ -68,6 +90,7 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
                 max={2}
                 step={0.01}
                 id="temperature"
+                required
                 {...methods?.register('temperature')}
               />
             </div>
@@ -80,20 +103,6 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
                 step={0.01}
                 id="top-p"
                 {...methods?.register('topP')}
-              />
-            </div>
-            <div>
-              <div className="block text-white">
-                <Label
-                  htmlFor="timeout"
-                  value="Timeout"
-                  className="text-white"
-                />
-              </div>
-              <TextInput
-                type="number"
-                id="timeout"
-                {...methods?.register('timeout')}
               />
             </div>
             <Button

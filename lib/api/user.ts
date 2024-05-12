@@ -1,6 +1,7 @@
 import clientPromise from '@/lib/mongodb';
 import { BSON, ObjectId } from 'bson';
 import { UpdateResult } from 'mongodb';
+import { GPT_Settings } from 'pages/_app';
 
 export interface UserProps {
   name: string;
@@ -13,6 +14,7 @@ export interface UserProps {
   settings: {
     activeProject: string;
     activeCompetition: string;
+    gptSettings: GPT_Settings;
   };
 }
 
@@ -118,7 +120,7 @@ export async function searchUser(query: string): Promise<UserProps[]> {
 export const updateUser = async ({
   name,
   username,
-  _id,
+  id,
   email,
   image,
   settings,
@@ -134,7 +136,7 @@ export const updateUser = async ({
     verified: verified
   };
   const collection = client.db('test').collection('users');
-  const query = { _id: { $eq: new BSON.ObjectId(_id ?? '') } };
+  const query = { _id: { $eq: new BSON.ObjectId(id ?? '') } };
   const result = await collection.updateOne(query, [{ $set: { ...newUser } }]);
   return result;
 };

@@ -27,7 +27,7 @@ export default function Home({ user }: { user: UserProps }) {
               Automatyzacja pracy biurowej jest na{' '}
               <span className="text-fuchsia-500">wyciągnięcie ręki.</span>
             </div>
-            <div className="flex gap-5 mt-10 text-4xl text-center max-md:flex-wrap max-md:mt-5">
+            <div className="flex gap-5 mt-10 text-4xl flex-col md:flex-row w-full text-center max-md:flex-wrap">
               <Button
                 color="none"
                 onClick={() =>
@@ -35,14 +35,14 @@ export default function Home({ user }: { user: UserProps }) {
                     ? router?.push('/dashboard')
                     : signIn('google', { callbackUrl: '/dashboard' })
                 }
-                className="justify-center font-bold grow text-white whitespace-nowrap bg-fuchsia-800 hover:bg-fuchsia-900 rounded-full w-fit"
+                className="justify-center w-full md:w-fit font-bold grow text-white whitespace-nowrap bg-fuchsia-800 hover:bg-fuchsia-900 rounded-full"
               >
                 Zaczynamy
               </Button>
               <Button
                 color="none"
                 onClick={() => setToggleModal(true)}
-                className="justify-center font-bold grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-fit"
+                className="justify-center font-bold grow text-fuchsia-500 bg-black border border-fuchsia-500 border-solid rounded-full w-full md:w-fit"
               >
                 Uzyskaj dostęp
               </Button>
@@ -53,9 +53,9 @@ export default function Home({ user }: { user: UserProps }) {
           <Image
             alt=""
             src={MainImage?.src}
-            className="grow w-full max-md:mt-4 max-md:max-w-full"
-            width={760}
-            height={861}
+            className="grow hidden sm:block w-fit max-md:mt-4 max-md:max-w-full"
+            width={MainImage?.width}
+            height={MainImage?.height}
           />
         </div>
       </div>

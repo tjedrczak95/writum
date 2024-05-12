@@ -13,7 +13,7 @@ export default function Navbar({setToggleModal}: Navbar) {
   return (
     <div className="flex gap-5 justify-between px-7 py-3.5 w-full font-bold bg-black max-md:flex-wrap max-md:px-5 max-md:max-w-full">
       <div className="flex gap-5 text-3xl text-fuchsia-600 whitespace-nowrap">
-        <Logo />
+        <Logo width={50} height={50} />
         <div className="flex-auto my-auto">Writum.AI</div>
       </div>
       <div className="flex gap-5 items-center my-auto text-xl text-center text-fuchsia-500 max-md:flex-wrap max-md:max-w-full">

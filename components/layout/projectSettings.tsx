@@ -185,11 +185,11 @@ const ProjectSettings = ({
 
   const [menuPosition, setMenuPosition] = useState<string>('info');
   return (
-    <div className="w-full flex flex-row gap-10">
-      <div className="flex flex-col w-fit h-fit">
+    <div className="w-full flex flex-row gap-10 relative">
+      <div className="flex flex-col relative h-fit w-1/4">
         <div className="flex gap-5 max-md:flex-col max-md:gap-0">
-          <nav className="flex flex-col w-fit max-md:ml-0">
-            <div className="flex shrink gap-2.5 self-end text-2xl basis-auto grow-0 mb-12">
+          <nav className="flex flex-col max-md:ml-0 w-full">
+            <div className="flex shrink gap-2.5 text-2xl basis-auto grow-0 mb-12">
               <Avatar
                 img="https://cdn.builder.io/api/v1/image/assets/TEMP/586b9cd310a396658ea38ae05b813dce097b85dec651351e10c210e90b1416b1?apiKey=964985196df6459492ace022ab7dffbe&"
                 alt="Settings icon"
@@ -239,7 +239,7 @@ const ProjectSettings = ({
           </nav>
         </div>
       </div>
-      <div className="w-[80%]">
+      <div className="w-full">
         {(activeProject || addMode) &&
           (menuPosition === 'info' ? (
             <InfoModalPage

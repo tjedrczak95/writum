@@ -1,4 +1,3 @@
-import FileCard from '@/components/layout/fileCard';
 import HistoryCard from '@/components/layout/historyCard';
 import { signOut, useSession } from 'next-auth/react';
 import Logo from '../icons/logo';
@@ -17,11 +16,13 @@ import { ObjectId } from 'bson';
 interface PanelProps {
   setActiveProject: (project: Project) => void;
   activeProject: Project | null;
+  activeCompetition: Project | null;
   deleteProject?: (_id: string | ObjectId, type: string) => void;
 }
 
 const Panel = ({
   activeProject,
+  activeCompetition,
   setActiveProject,
   deleteProject
 }: PanelProps) => {
@@ -79,6 +80,7 @@ const Panel = ({
       })
     });
   };
+
   const deleteAllHistory = async () => {
     const result = await fetch('/api/history', {
       method: 'DELETE',
@@ -133,7 +135,7 @@ const Panel = ({
         },
         body: JSON.stringify({
           project: { ...activeProject },
-          userId: activeProject?.userId
+          userId: activeProject?.userId,
         })
       });
       const updateResponse = (await response.json()) as {
@@ -278,7 +280,7 @@ const Panel = ({
                       key={index}
                       project={project}
                       active={activeProject?._id === project?._id}
-                      className="items-center justify-center h-14"
+                      className="items-center justify-between h-14"
                       setActiveProject={setActiveProject}
                       deleteProject={deleteProject}
                     />

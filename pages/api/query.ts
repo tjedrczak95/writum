@@ -1,7 +1,4 @@
 import {
-  MongoDBAtlasVectorSearch,
-  OpenAI,
-  SimpleChatStore,
   VectorStoreIndex,
   serviceContextFromDefaults,
   ContextChatEngine,
@@ -10,7 +7,10 @@ import {
   VectorIndexRetriever,
   RetrieveParams,
   NodeWithScore,
-  Settings
+  Settings,
+  MongoDBAtlasVectorSearch,
+  VectorStoreQueryMode,
+  Metadata
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -32,9 +32,22 @@ export class VectorAppIndexRetriever extends VectorIndexRetriever {
     this.preFilters = preFilters;
   }
   async retrieve({ query }: RetrieveParams): Promise<NodeWithScore[]> {
-    const filter = this?.preFilters;
-    const nodesWithScores = await super.retrieve({ query, preFilters: filter });
-    return nodesWithScores;
+    const filterArray = this?.preFilters;
+    const nodesWithScores: NodeWithScore<Metadata>[] = [];
+
+    if (filterArray?.filters) {
+      await Promise.all(
+        filterArray.filters.map(async (filter, index) => {
+          let filterObject: MetadataFilters = { filters: [filter] };
+          let res = await super.retrieve({ query, preFilters: filterObject });
+          nodesWithScores.push(...res);
+        })
+      );
+    }
+    const sortedNodes = nodesWithScores.sort(
+      (a, b) => (b?.score ?? 0) - (a?.score ?? 0)
+    );
+    return sortedNodes?.slice(0, this.similarityTopK);
   }
 }
 export interface VectorAppIndexRetriever {
@@ -46,60 +59,65 @@ export interface VectorAppIndexRetriever {
     preFilters
   }: VectorAppIndexRetrieverOptions): VectorAppIndexRetriever;
 }
-export const GPT_SETTINGS: Partial<OpenAI> = {
-  model: 'gpt-3.5-turbo',
-  temperature: 0,
-  maxTokens: 50,
-  topP: 0.8,
-  timeout: 10
-};
-const llm = new OpenAI({ ...GPT_SETTINGS });
-Settings.llm = llm;
 interface Input {
   query: string;
   chatHistory?: ChatHistory;
   userId: string;
+  projectId: string;
+  competitionId: string;
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // Settings.chunkSize = 512;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const { query, chatHistory, userId }: Input = req.body;
+  const { query, chatHistory, userId, competitionId, projectId }: Input =
+    req.body;
   if (query) {
     const vector_store = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
       collectionName: 'indexes',
       indexName: 'vector_index'
     });
-    const serviceContext = await serviceContextFromDefaults({llm: llm});
+    const serviceContext = serviceContextFromDefaults({
+      chunkOverlap: Settings.chunkOverlap,
+      chunkSize: Settings.chunkSize,
+      embedModel: Settings.embedModel,
+      llm: Settings.llm
+    });
     const vector_store_index = await VectorStoreIndex.fromVectorStore(
       vector_store,
       serviceContext
     );
-    const metadataFilters: MetadataFilters = {
+
+    const filters: MetadataFilters = {
       filters: [
+        { filterType: 'ExactMatch', key: 'metadata.userId', value: 'user' },
         {
-          key: 'metadata.userId',
-          value: userId,
-          filterType: 'ExactMatch'
+          filterType: 'ExactMatch',
+          key: 'metadata.projectId',
+          value: 'project'
+        },
+        {
+          filterType: 'ExactMatch',
+          key: 'metadata.competitionId',
+          value: 'competition'
         }
       ]
     };
     const retriever = new VectorAppIndexRetriever({
       index: vector_store_index,
-      similarityTopK: 3,
-      preFilters: metadataFilters
+      similarityTopK: 5,
+      preFilters: filters
     });
 
-    const chat_store = new SimpleChatStore();
     const chatEngine = new ContextChatEngine({
       retriever: retriever,
       chatHistory: chatHistory?.messages
     });
-    const response = await chatEngine.chat({ message: query });
+    // const response = await chatEngine.chat({ message: query });
+    const response = await retriever?.retrieve({ query: query });
     if (response) {
       res.status(200).json({
         payload: {
