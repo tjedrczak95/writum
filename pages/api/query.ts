@@ -153,10 +153,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
     const chatEngine = new ContextChatEngine({
       retriever: retriever,
-      chatHistory: chatHistory?.messages
+      chatHistory: chatHistory?.messages,
+      chatModel: Settings.llm
     });
-    // const response = await chatEngine.chat({ message: query });
-    const response = await retriever?.retrieve({ query: query });
+    const response = await chatEngine.chat({ message: query });
+    // const response = await retriever?.retrieve({ query: query });
     if (response) {
       res.status(200).json({
         payload: {
