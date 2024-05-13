@@ -37,13 +37,15 @@ export async function getUserHistory(
 export async function saveUserHistory(
   history: ChatHistory,
   userId: string,
-  projectId: string
+  projectId: string,
+  competitionId: string
 ): Promise<InsertOneResult<Document>> {
   const client = await clientPromise;
   let newHistory = {
     ...history,
     userId: userId,
     projectId: projectId,
+    competitionId: competitionId,
     date: new Date().toISOString()
   };
   const collection = client.db('writumdb').collection('chatHistory');
@@ -59,7 +61,7 @@ export async function deleteHistoryEntry(
   const query = { _id: { $eq: new ObjectId(_id) } };
   const result = await collection
     ?.deleteOne(query)
-    ?.catch((err) => console?.log(err));
+    ?.catch((err) => console?.error(err));
   return result;
 }
 
@@ -71,6 +73,6 @@ export async function deleteUserHistory(
   const query = { userId: { $eq: userId } };
   const result = await collection
     ?.deleteMany(query)
-    ?.catch((err) => console?.log(err));
+    ?.catch((err) => console?.error(err));
   return result;
 }

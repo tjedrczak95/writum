@@ -11,6 +11,7 @@ interface Input {
   chatHistory: ChatHistory;
   userId: string;
   projectId: string;
+  competitionId: string;
   _id: string;
 }
 
@@ -21,10 +22,10 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       message: 'Pomyślnie dodano wpis historii'
     };
   // Settings.chunkSize = 512;
-  const { chatHistory, userId, projectId, _id }: Input = req.body;
+  const { chatHistory, userId, projectId, competitionId, _id }: Input = req.body;
   const client = await clientPromise;
   if (req.method === 'POST') {
-    const result = await saveUserHistory(chatHistory, userId, projectId);
+    const result = await saveUserHistory(chatHistory, userId, projectId, competitionId);
     result?.insertedId
       ? res.status(status).send(resultBody)
       : res.status(500).send('Error');

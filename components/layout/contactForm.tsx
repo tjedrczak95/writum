@@ -24,7 +24,7 @@ export const ContactForm = ({ setToggleModal }: ContactForm) => {
   const submitHandler = async () => {
     const formData = methods.getValues();
 
-    const result = await fetch('/api/send-email', {
+    const emailPromise = fetch('/api/send-email', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -33,12 +33,11 @@ export const ContactForm = ({ setToggleModal }: ContactForm) => {
         ...formData
       })
     });
-    const { message, error } = await result?.json();
-    if (result?.ok) {
-      toast.success(message);
-    } else {
-      toast.error(error);
-    }
+    const response = await toast.promise(emailPromise, {
+      pending: 'Wysyłanie',
+      success: 'Wysłano wiadomość',
+      error: 'Błąd'
+    });
     setToggleModal(false);
   };
   return (

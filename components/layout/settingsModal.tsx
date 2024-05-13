@@ -3,8 +3,9 @@ import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { RootState } from '@/lib/store';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import { GPT_Settings } from 'pages/_app';
+import { DEFAULT_GPT_SETTINGS, GPT_Settings } from 'pages/_app';
 import { setUser } from 'src/redux/slice/userSlice';
+import { useEffect, useRef, useState } from 'react';
 
 interface ModalProps {
   toggleModal: boolean;
@@ -28,7 +29,16 @@ export type ModalType =
 
 const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
   const { user } = useAppSelector((state: RootState) => state?.user);
+  const [temperature, setTemperature] = useState(
+    user?.settings?.gptSettings?.temperature?.toString() ??
+      DEFAULT_GPT_SETTINGS?.temperature?.toString()
+  );
+  const [topP, setTopP] = useState(
+    user?.settings?.gptSettings?.topP?.toString() ??
+      DEFAULT_GPT_SETTINGS?.topP?.toString()
+  );
   const dispatch = useAppDispatch();
+  const ref = useRef<HTMLInputElement>(null);
   const methods = useForm<GPT_Settings>({
     defaultValues: {
       ...user?.settings?.gptSettings
@@ -41,28 +51,42 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        user: {...user, settings: {...user?.settings, gptSettings: {...methods?.getValues()}}}
+        user: {
+          ...user,
+          settings: {
+            ...user?.settings,
+            gptSettings: {
+              ...methods?.getValues(),
+              temperature: parseInt(methods?.getValues()?.temperature?.toString() ?? '0'),
+              topP: parseInt(methods?.getValues()?.topP?.toString() ?? '0')
+            }
+          }
+        }
       })
     });
 
-    if(result?.ok)
-      {
-        dispatch(
-          setUser({
-            ...user,
-            settings: { ...user?.settings, gptSettings: methods?.getValues() }
-          })
-        );
-        toast.success('Zapisano ustawienia');
-      }
-      else
-      {
-        toast.error('Wystąpił błąd');
-        let error = await result?.json();
-        console.error(error);
-      }
+    if (result?.ok) {
+      dispatch(
+        setUser({
+          ...user,
+          settings: { ...user?.settings, gptSettings: methods?.getValues() }
+        })
+      );
+      toast.success('Zapisano ustawienia');
+    } else {
+      toast.error('Wystąpił błąd');
+      let error = await result?.json();
+      console.error(error);
+    }
     setToggleModal(false);
   };
+
+  useEffect(() => 
+  {methods.setValue('temperature', user?.settings?.gptSettings?.temperature);
+  methods.setValue('topP', user?.settings?.gptSettings?.topP);
+  setTemperature(user?.settings?.gptSettings?.temperature?.toString());
+  setTopP( user?.settings?.gptSettings?.topP?.toString())
+  }, [user])
   return (
     <Modal
       popup
@@ -79,10 +103,15 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
               Ustawienia AI
             </h3>
             <div>
-              <div className="block text-white">
+              <div className="text-white w-full flex flex-row justify-between">
                 <Label
                   htmlFor="temperature"
                   value="Temperature"
+                  className="text-white"
+                />
+                <Label
+                  htmlFor="temperature"
+                  value={temperature?.toString()}
                   className="text-white"
                 />
               </div>
@@ -92,17 +121,21 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
                 id="temperature"
                 required
                 {...methods?.register('temperature')}
+                onChange={(e) => setTemperature(e?.target?.value ?? '')}
               />
             </div>
             <div>
-              <div className="mb-2 block text-white">
+              <div className="text-white w-full flex flex-row justify-between">
                 <Label htmlFor="top-p" value="Top P" className="text-white" />
+                <Label htmlFor="top-p" value={topP?.toString()} className="text-white" />
               </div>
               <RangeSlider
                 max={1}
                 step={0.01}
                 id="top-p"
                 {...methods?.register('topP')}
+                onChange={(e) => setTopP(e?.target?.value ?? '')}
+
               />
             </div>
             <Button

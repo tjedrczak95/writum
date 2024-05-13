@@ -1,3 +1,4 @@
+import clientPromise from '@/lib/mongodb';
 import {
   VectorStoreIndex,
   serviceContextFromDefaults,
@@ -9,8 +10,9 @@ import {
   NodeWithScore,
   Settings,
   MongoDBAtlasVectorSearch,
-  VectorStoreQueryMode,
-  Metadata
+  Metadata,
+  BaseNode,
+  Document
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -33,7 +35,31 @@ export class VectorAppIndexRetriever extends VectorIndexRetriever {
   }
   async retrieve({ query }: RetrieveParams): Promise<NodeWithScore[]> {
     const filterArray = this?.preFilters;
+    const client = await clientPromise;
+    const cursor = client
+      ?.db('llamaindex_db')
+      .collection('indexes')
+      .aggregate([
+        {
+          $search: {
+            index: 'text_index',
+            text: {
+              query: query,
+              path: 'text'
+            }
+          }
+        },
+        {
+          $limit: 1
+        }
+      ]);
+
     const nodesWithScores: NodeWithScore<Metadata>[] = [];
+
+    for await (const doc of cursor) {
+      const document = new Document(doc);
+      nodesWithScores?.push({ node: document, score: 1 });
+    }
 
     if (filterArray?.filters) {
       await Promise.all(
@@ -47,7 +73,16 @@ export class VectorAppIndexRetriever extends VectorIndexRetriever {
     const sortedNodes = nodesWithScores.sort(
       (a, b) => (b?.score ?? 0) - (a?.score ?? 0)
     );
-    return sortedNodes?.slice(0, this.similarityTopK);
+    const noDuplicateNodes = sortedNodes.filter(
+      (ele, ind) =>
+        ind ===
+        sortedNodes.findIndex(
+          (elem) =>
+            elem.node?.id_ === ele?.node?.id_ &&
+            elem?.node?.id_ === ele?.node?.id_
+        )
+    );
+    return noDuplicateNodes?.slice(0, this.similarityTopK);
   }
 }
 export interface VectorAppIndexRetriever {
@@ -93,16 +128,20 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
     const filters: MetadataFilters = {
       filters: [
-        { filterType: 'ExactMatch', key: 'metadata.userId', value: 'user' },
+        {
+          filterType: 'ExactMatch',
+          key: 'metadata.userId',
+          value: userId ?? ''
+        },
         {
           filterType: 'ExactMatch',
           key: 'metadata.projectId',
-          value: 'project'
+          value: projectId ?? ''
         },
         {
           filterType: 'ExactMatch',
           key: 'metadata.competitionId',
-          value: 'competition'
+          value: competitionId ?? ''
         }
       ]
     };

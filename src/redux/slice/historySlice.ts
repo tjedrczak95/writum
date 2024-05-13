@@ -13,6 +13,7 @@ export interface History {
     date: string;
     messagesBefore: number;
     projectId: string;
+    competitionId: string;
   }
 
 export interface HistoryState {

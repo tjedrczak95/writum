@@ -22,7 +22,7 @@ export async function uploadFile(fileName: string, contentType: string) {
     });
     return { url, fields };
   } catch (error) {
-    console?.log(error);
+    console?.error(error);
     return { error: error };
   }
 }

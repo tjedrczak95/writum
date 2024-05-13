@@ -186,7 +186,7 @@ const ProjectSettings = ({
   const [menuPosition, setMenuPosition] = useState<string>('info');
   return (
     <div className="w-full flex flex-row gap-10 relative">
-      <div className="flex flex-col relative h-fit w-1/4">
+      <div className="flex flex-col relative h-fit w-1/3">
         <div className="flex gap-5 max-md:flex-col max-md:gap-0">
           <nav className="flex flex-col max-md:ml-0 w-full">
             <div className="flex shrink gap-2.5 text-2xl basis-auto grow-0 mb-12">

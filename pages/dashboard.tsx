@@ -167,7 +167,9 @@ const Dashboard = ({
       body: JSON.stringify({
         query: query,
         chatHistory: currentChatHistory,
-        userId: activeProject?.userId
+        userId: user?.id,
+        projectId: activeProject?._id,
+        competitionId: activeCompetition?._id
       })
     });
     const response = await result?.json();
@@ -191,14 +193,16 @@ const Dashboard = ({
     setSended(true);
     let newHistoryEntry: History;
     let newHistory = [...history];
-    if (currentChatHistory && activeProject) {
+    if (currentChatHistory && activeProject && activeCompetition) {
       newHistoryEntry = {
         ...currentChatHistory,
         date: new Date().toISOString(),
         userId: user?.id?.toString() ?? '',
-        projectId: activeProject?._id?.toString()
+        projectId: activeProject?._id?.toString(),
+        competitionId: activeCompetition?._id?.toString()
       };
       newHistory?.push(newHistoryEntry);
+      dispatch(setHistory(newHistory));
 
       const result = await fetch('/api/history', {
         method: 'POST',
@@ -208,7 +212,8 @@ const Dashboard = ({
         body: JSON.stringify({
           chatHistory: currentChatHistory,
           userId: user?.id,
-          projectId: activeProject?._id
+          projectId: activeProject?._id,
+          competitionId: activeCompetition?._id
         })
       });
       setCurrentChatHistory(null);
@@ -316,7 +321,17 @@ const Dashboard = ({
                 <CogIcon width={20} height={20} color="#86198f" />
               </RoundButton>
               <RoundButton>
-                <CurrencyDollarIcon width={32} height={25} color="#86198f" />
+                <CurrencyDollarIcon
+                  width={32}
+                  height={25}
+                  color="#86198f"
+                  onClick={() =>
+                    window.open(
+                      'https://platform.openai.com/settings/organization/billing/overview',
+                      '_blank'
+                    )
+                  }
+                />
               </RoundButton>
               <RoundButton>
                 <UserIcon width={32} height={25} color="#86198f" />
@@ -366,7 +381,7 @@ const Dashboard = ({
       <Modal
         show={toggleModal}
         onClose={() => setToggleModal(false)}
-        size="6xl"
+        size="5xl"
         className="bg-zinc-800 bg-opacity-50"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />

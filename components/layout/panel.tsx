@@ -12,6 +12,7 @@ import CompetitionCard from './competitionCard';
 import { ModalType } from './settingsModal';
 import ProjectSettings from './projectSettings';
 import { ObjectId } from 'bson';
+import { setProjects } from 'src/redux/slice/projectsSlice';
 
 interface PanelProps {
   setActiveProject: (project: Project) => void;
@@ -30,7 +31,7 @@ const Panel = ({
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { history } = useAppSelector((state: RootState) => state?.history);
   const currentHistory = history?.filter(
-    (history) => history?.projectId === activeProject?._id
+    (history) => history?.projectId === activeProject?._id && history?.competitionId === activeCompetition?._id
   );
   const dispatch = useAppDispatch();
   const { data: session } = useSession();
@@ -93,7 +94,7 @@ const Panel = ({
     });
     const { message } = await result?.json();
     result?.ok ? toast?.success(message) : toast.error(message);
-    setHistory([]);
+    dispatch(setHistory([]));
   };
   const openFileDialog = () => {
     ref.current?.click();
@@ -107,6 +108,7 @@ const Panel = ({
 
   const loadFiles = async () => {
     const formData = new FormData();
+    const fileNames: string[] = [];
     const files = ref?.current?.files;
     files &&
       Object.values(files).forEach((file) => {
@@ -114,40 +116,41 @@ const Panel = ({
       });
 
     /* Send request to our api route */
-    const response = await fetch('/api/uploadFiles', {
+    const uploadPromise = fetch('/api/uploadFiles', {
       method: 'POST',
       body: formData
     });
+    const response = await toast.promise(uploadPromise, {
+      pending: 'Wgrywanie plików',
+      success: 'Pomyślnie wgrano pliki',
+      error: 'Błąd'
+    });
 
-    const body = (await response.json()) as {
-      status: 'ok' | 'fail';
-      message: string;
-    };
-    if (body?.status === 'fail') {
-      toast.error(body?.message);
-      return;
-    } else {
-      toast.success(body?.message);
-      const response = await fetch('/api/readTempDirectory', {
+    if (response?.ok) {
+      let newDocumentIds = activeProject?.documentIds;
+      newDocumentIds?.push(...fileNames);
+      let newProjects = [...projects];
+      let newProjectIndex = projects?.findIndex(
+        (project) => project?._id === activeProject?._id
+      );
+      newProjects[newProjectIndex].documentIds = newDocumentIds;
+      dispatch(setProjects(newProjects));
+      setActiveProject(newProjects[newProjectIndex]);
+      const databasePromise = fetch('/api/readTempDirectory', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           project: { ...activeProject },
-          userId: activeProject?.userId,
+          userId: activeProject?.userId
         })
       });
-      const updateResponse = (await response.json()) as {
-        status: 'ok' | 'fail';
-        message: string;
-      };
-      if (updateResponse?.status === 'fail') {
-        toast.error(updateResponse?.message);
-        return;
-      } else {
-        toast.success(updateResponse?.message);
-      }
+      toast.promise(databasePromise, {
+        pending: 'Indeksowanie plików',
+        success: 'Pomyślnie zindeksowano pliki',
+        error: 'Błąd'
+      });
     }
   };
 
@@ -238,7 +241,9 @@ const Panel = ({
         color="fuchsia"
         onClick={openFileDialog}
       >
-        {activeProject?.documentIds ? 'Naucz od nowa' : 'Prześlij pliki'}
+        {activeProject?.documentIds && activeProject?.documentIds?.length > 0
+          ? 'Naucz od nowa'
+          : 'Prześlij pliki'}
       </Button>
       <button className="flex gap-3 self-center px-16 py-1.5 mt-11 text-xs text-center text-fuchsia-500 whitespace-nowrap rounded-xl border border-fuchsia-500 border-solid bg-zinc-800">
         <span onClick={() => signOut({ callbackUrl: '/' })} className="my-auto">
@@ -250,7 +255,7 @@ const Panel = ({
         onClose={() => setToggleModal(false)}
         title={modalTitle}
         size={
-          modalType === 'project' || modalType === 'addProject' ? '6xl' : 'lg'
+          modalType === 'project' || modalType === 'addProject' ? '5xl' : 'lg'
         }
         className="bg-zinc-800 bg-opacity-50"
       >
