@@ -32,7 +32,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       status: 'ok',
       message: 'Pomyślnie wgrano pliki do bazy danych'
     };
-  try {
     const readerLLama = new LlamaParseReader({resultType: 'markdown'});
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
@@ -44,6 +43,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     });
 
     const serviceContext = serviceContextFromDefaults({chunkOverlap: Settings.chunkOverlap, chunkSize: Settings.chunkSize, embedModel: Settings.embedModel, llm: Settings.llm});
+    try {
     filePatchs?.forEach(async (file, index) => {
       documentIds.push(file);
       let documentsLama = await readerLLama?.loadData(targetPath + file);
@@ -78,8 +78,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   } catch (err) {
     status = 500;
-    resultBody = { message: 'error', status: 'fail' };
-    res.status(status).json(resultBody);
+    res.status(status).json({error: err});
   }
 };
 
