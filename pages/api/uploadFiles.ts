@@ -54,7 +54,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      const tempFolderFiles = fss.readdirSync(tempPath);
+      const tempFolderFiles = fss.readdir(tempPath, (err, files) => {res.status(500).json({error: err})})
       // await fs
       //   .copyFile(tempPath + file[1].newFilename, targetPath + file[1].originalFilename)
       //   ?.catch((err) => {
