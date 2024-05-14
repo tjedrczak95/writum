@@ -14,6 +14,10 @@ interface Input {
   userId: string;
 }
 
+export const config = {
+  maxDuration: 120,
+};
+
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
