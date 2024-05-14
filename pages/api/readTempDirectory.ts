@@ -29,7 +29,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const targetPath = `/tmp/`;
   let filePatchs: string[] = fss.readdirSync(targetPath);
   const { project, userId }: Input = req.body;
-  const documentIds: string[] = [];
+  let documentIds: string[] = [];
   let status = 200,
     resultBody = {
       status: 'ok',
