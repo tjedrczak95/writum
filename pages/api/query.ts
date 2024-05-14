@@ -157,7 +157,6 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       chatModel: Settings.llm
     });
     const response = await chatEngine.chat({ message: query });
-    // const response = await retriever?.retrieve({ query: query });
     if (response) {
       res.status(200).json({
         payload: {
@@ -166,9 +165,12 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         }
       });
     }
+    else {
+      res.status(500).json(response);
+    }
   } else {
     await res.revalidate(`/`);
-    res.status(500).send('Error');
+    res.status(500).json('Error');
   }
 }
 

@@ -184,6 +184,7 @@ const Dashboard = ({
       setCurrentChatHistory(response?.payload?.chatHistory);
     } else {
       toast?.error('Wystąpił błąd');
+      console?.error(response);
       setLoadingResponse(false);
     }
   };
