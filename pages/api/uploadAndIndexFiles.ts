@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { promises as fs } from 'fs';
 import * as formidable from 'formidable';
 import * as fss from 'fs';
-import path from 'path';
 import { Project, updateProject } from '@/lib/api/project';
 import {
   Document,
@@ -17,7 +16,8 @@ import {
 
 export const config = {
   api: {
-    bodyParser: false
+    bodyParser: false,
+    maxDuration: 60,
   }
 };
 

@@ -8,7 +8,6 @@ import { RootState } from '@/lib/store';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { setProjects } from 'src/redux/slice/projectsSlice';
 import { Button } from 'flowbite-react';
-import { Refine } from 'llamaindex';
 
 interface FilesModalPageProps {
   type: ModalType;
