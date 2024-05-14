@@ -113,6 +113,7 @@ const Panel = ({
     files &&
       Object.values(files).forEach((file) => {
         formData.append('file', file);
+        fileNames?.push(file?.name);
       });
 
     /* Send request to our api route */
@@ -127,7 +128,7 @@ const Panel = ({
     });
 
     if (response?.ok) {
-      let newDocumentIds = activeProject?.documentIds;
+      let newDocumentIds = activeProject?.documentIds?.map((documentId) => documentId);
       newDocumentIds?.push(...fileNames);
       let newProjects = [...projects];
       let newProjectIndex = projects?.findIndex(
