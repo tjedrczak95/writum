@@ -165,7 +165,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         }
       });
     } catch (err) {
-      res.status(500).json({ error: err });
+      res.status(500).json({ error: err, embedModel: Settings.embedModel });
     }
   } else {
     await res.revalidate(`/`);

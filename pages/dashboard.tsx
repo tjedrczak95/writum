@@ -172,7 +172,6 @@ const Dashboard = ({
         competitionId: activeCompetition?._id
       })
     });
-    console?.log(result);
     const response = await result?.json();
     if (response?.payload) {
       newMessage = {
