@@ -90,11 +90,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         storageContext,
         serviceContext
       });
+      res.status(status).json(resultBody);
     } catch (err) {
       res.status(500).json({ error: err });
     }
   });
-  res.status(status).json(resultBody);
 };
 
 export default handler;
