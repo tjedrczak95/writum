@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { promises as fs } from 'fs';
 import * as formidable from 'formidable';
 import * as fss from 'fs';
+import path from 'path';
 
 export const config = {
   api: {
@@ -64,7 +65,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         });
     }
   }
-  res.status(status).json(resultBody);
+  res.status(status).json({folder: path.join(process?.cwd(), targetPath )});
 };
 
 export default handler;
