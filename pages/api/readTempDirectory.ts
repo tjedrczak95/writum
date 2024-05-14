@@ -6,6 +6,7 @@ import {
   MongoDBAtlasVectorSearch,
   PDFReader,
   Settings,
+  SimpleDirectoryReader,
   VectorStoreIndex,
   serviceContextFromDefaults,
   storageContextFromDefaults
