@@ -56,21 +56,21 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     documentIds.push(file);
     try {
       let parsedDocuments = await readerLLama?.loadData(targetPath + file);
-      documentsLama?.push(...parsedDocuments);
+      // documentsLama?.push(...parsedDocuments);
       res.status(status).json(resultBody);
     } catch (err) {
       res.status(500).json({ error: err });
     }
-    documentsLama?.forEach((document, index) => {
-      documentsLama[index].metadata = {
-        ...documentsLama[index].metadata,
-        userId: userId,
-        projectId: project?.type === 'project' ? project?._id : undefined,
-        competitionId:
-          project?.type === 'competition' ? project?._id : undefined,
-        file_path: file
-      };
-    });
+    // documentsLama?.forEach((document, index) => {
+    //   documentsLama[index].metadata = {
+    //     ...documentsLama[index].metadata,
+    //     userId: userId,
+    //     projectId: project?.type === 'project' ? project?._id : undefined,
+    //     competitionId:
+    //       project?.type === 'competition' ? project?._id : undefined,
+    //     file_path: file
+    //   };
+    // });
     // try {
     //   fss.rmSync(targetPath + file, { recursive: true, force: true });
     // } catch (err) {
