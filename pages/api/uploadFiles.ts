@@ -17,7 +17,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const targetPath = path.join(process?.cwd(), '/tmp/');
+  const targetPath = '/tmp/';
   let status = 200,
     resultBody = { status: 'ok', message: 'Pliki wczytano pomyślnie!' };
 
@@ -65,7 +65,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       }
     }
   }
-  res.status(status).json(resultBody);
+  const filesList = fss.readdirSync(targetPath);
+  res.status(status).json(filesList);
 };
 
 export default handler;
