@@ -1,6 +1,6 @@
 import { UserProps } from '@/lib/api/user';
 import { createSlice } from '@reduxjs/toolkit';
-import { BSON } from 'bson';
+import { DEFAULT_GPT_SETTINGS } from 'pages/_app';
 
 
 export interface UserState {
@@ -19,10 +19,14 @@ export const initialState: UserState = {
         activeCompetition: '',
         activeProject: '',
         gptSettings: {
-          model: 'gpt-3.5-turbo',
-          maxRetries: 10,
+          model: 'gpt-3.5-turbo-16k',
           temperature: 0.5,
-          topP: 0.5
+          topP: 0.5,
+          maxRetries: 10,
+          dimensions: 256,
+          chunkOverlap: 400,
+          chunkSize: 800,
+          embedModel: 'text-embedding-3-large'
         }
     },
     username: '',
