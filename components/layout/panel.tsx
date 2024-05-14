@@ -13,6 +13,7 @@ import { ModalType } from './settingsModal';
 import ProjectSettings from './projectSettings';
 import { ObjectId } from 'bson';
 import { setProjects } from 'src/redux/slice/projectsSlice';
+import { json } from 'stream/consumers';
 
 interface PanelProps {
   setActiveProject: (project: Project) => void;
@@ -31,7 +32,9 @@ const Panel = ({
   const { projects } = useAppSelector((state: RootState) => state?.projects);
   const { history } = useAppSelector((state: RootState) => state?.history);
   const currentHistory = history?.filter(
-    (history) => history?.projectId === activeProject?._id && history?.competitionId === activeCompetition?._id
+    (history) =>
+      history?.projectId === activeProject?._id &&
+      history?.competitionId === activeCompetition?._id
   );
   const dispatch = useAppDispatch();
   const { data: session } = useSession();
@@ -110,6 +113,9 @@ const Panel = ({
     const formData = new FormData();
     const fileNames: string[] = [];
     const files = ref?.current?.files;
+    formData.append('project', JSON.stringify(activeProject));
+    formData.append('userId', JSON.stringify(activeProject?.userId));
+
     files &&
       Object.values(files).forEach((file) => {
         formData.append('file', file);
@@ -129,7 +135,9 @@ const Panel = ({
 
     if (response?.ok) {
       const updatedActiveProject = JSON.parse(JSON.stringify(activeProject));
-      let newDocumentIds = updatedActiveProject?.documentIds?.map((documentId: string) => documentId);
+      let newDocumentIds = updatedActiveProject?.documentIds?.map(
+        (documentId: string) => documentId
+      );
       newDocumentIds?.push(...fileNames);
       const updatedProjects = JSON.parse(JSON.stringify(projects));
 
