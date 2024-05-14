@@ -62,11 +62,6 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
             message: err
           };
         });
-      const tempFolderFiles = fss.readdirSync(targetPath);
-      res.status(200).json({
-        tempFolderFiles: tempFolderFiles,
-        fileName: file[1].newFilename
-      });
     }
   }
   res.status(status).json(resultBody);
