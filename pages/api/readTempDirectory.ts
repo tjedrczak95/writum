@@ -55,9 +55,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   filePatchs?.forEach(async (file, index) => {
     documentIds.push(file);
     try {
-      let parsedDocuments = await readerLLama?.loadData(targetPath + file);
+      // let parsedDocuments = await readerLLama?.loadData(targetPath + file);
       // documentsLama?.push(...parsedDocuments);
-      res.status(status).json(resultBody);
+      res.status(status).json({file: targetPath + file});
     } catch (err) {
       res.status(500).json({ error: err });
     }
