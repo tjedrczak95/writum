@@ -12,7 +12,8 @@ import {
   MongoDBAtlasVectorSearch,
   Metadata,
   BaseNode,
-  Document
+  Document,
+  OpenAIEmbedding
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -107,6 +108,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  const embedModel = new OpenAIEmbedding({
+    model: 'text-embedding-3-large',
+    dimensions: 256
+  });
+  Settings.embedModel = embedModel;
   const { query, chatHistory, userId, competitionId, projectId }: Input =
     req.body;
   if (query) {
@@ -118,7 +124,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const serviceContext = serviceContextFromDefaults({
       chunkOverlap: Settings.chunkOverlap,
       chunkSize: Settings.chunkSize,
-      embedModel: Settings.embedModel,
+      embedModel: embedModel,
       llm: Settings.llm
     });
     const vector_store_index = await VectorStoreIndex.fromVectorStore(
@@ -165,7 +171,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         }
       });
     } catch (err) {
-      res.status(500).json({ error: err, embedModel: Settings.embedModel });
+      res.status(500).json({ error: err, embedModel:  });
     }
   } else {
     await res.revalidate(`/`);
