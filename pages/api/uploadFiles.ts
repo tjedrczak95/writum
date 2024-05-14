@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { promises as fs } from 'fs';
 import * as formidable from 'formidable';
+import * as fss from 'fs';
+
 
 export const config = {
   api: {
@@ -52,16 +54,17 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      res.status(200).json({path: tempPath});
-      // await fs
-      //   .rename(tempPath, targetPath + file[1].originalFilename)
-      //   ?.catch((err) => {
-      //     status = 500;
-      //     resultBody = {
-      //       status: 'fail',
-      //       message: err
-      //     };
-      //   });
+      const tempFolderFiles = fss.readdirSync(tempPath);
+      await fs
+        .copyFile(tempPath + file[1].newFilename, targetPath + file[1].originalFilename)
+        ?.catch((err) => {
+          status = 500;
+          resultBody = {
+            status: 'fail',
+            message: err
+          };
+        });
+        res.status(200).json({tempFolderFiles: tempFolderFiles, fileName: file[1].newFilename})
     }
   }
   res.status(status).json(resultBody);
