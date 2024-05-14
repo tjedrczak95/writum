@@ -53,7 +53,9 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     llm: Settings.llm
   });
   let documentsLama: Document<Metadata>[] = [];
-  // const filesList = fss.readdirSync(path.join(process.cwd(), targetPath));
+  try {
+  const filesList = fss.readdirSync(path.join(process.cwd(), targetPath));
+  } catch (err) { res.status(500).json({error: err})}
   res.status(200).json({documents: path.join(process.cwd(), targetPath)});
 
   // filePatchs?.forEach(async (file, index) => {
