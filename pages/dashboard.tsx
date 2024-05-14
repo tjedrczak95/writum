@@ -28,13 +28,9 @@ import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
 import { Button, Modal } from 'flowbite-react';
 import { History, Message, setHistory } from 'src/redux/slice/historySlice';
 import { setUser } from 'src/redux/slice/userSlice';
-import {
-  MarkdownNodeParser,
-  OpenAI,
-  OpenAIEmbedding,
-  Settings
-} from 'llamaindex';
+import { OpenAI, Settings } from 'llamaindex';
 import { DEFAULT_GPT_SETTINGS } from './_app';
+import { redirect } from 'next/navigation';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -169,7 +165,8 @@ const Dashboard = ({
         chatHistory: currentChatHistory,
         userId: user?.id,
         projectId: activeProject?._id,
-        competitionId: activeCompetition?._id
+        competitionId: activeCompetition?._id,
+        gptSettings: user?.settings?.gptSettings
       })
     });
     const response = await result?.json();
@@ -449,17 +446,16 @@ const Dashboard = ({
 };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const embedModel = new OpenAIEmbedding({
-    model: 'text-embedding-3-large',
-    dimensions: 256
-  });
-
-  const nodeParser = new MarkdownNodeParser();
-  Settings.chunkOverlap = 400;
-  Settings.chunkSize = 800;
-  Settings.embedModel = embedModel;
-  Settings.nodeParser = nodeParser;
   const session = await getServerSession(context.req, context.res, authOptions);
+  if (!session?.user) {
+    return {
+      redirect: {
+        permanent: false,
+        destination: '/'
+      },
+      props: {}
+    };
+  }
   const fetchedUser = await getUser(session?.user?.email ?? '');
   let llm = new OpenAI({
     ...(fetchedUser?.settings?.gptSettings ?? DEFAULT_GPT_SETTINGS)

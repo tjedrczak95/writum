@@ -7,18 +7,21 @@ import {
   Document,
   Metadata,
   MongoDBAtlasVectorSearch,
+  OpenAI,
+  OpenAIEmbedding,
   PDFReader,
   Settings,
   VectorStoreIndex,
   serviceContextFromDefaults,
   storageContextFromDefaults
 } from 'llamaindex';
+import { DEFAULT_GPT_SETTINGS } from 'pages/_app';
 
 export const config = {
   api: {
     bodyParser: false,
     maxDuration: 60
-    }
+  }
 };
 
 export const maxDuration = 60;
@@ -94,11 +97,24 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       vectorStore: atlas_vector_search
     });
 
+    const embedModel = new OpenAIEmbedding({
+      dimensions: DEFAULT_GPT_SETTINGS.dimensions,
+      model: DEFAULT_GPT_SETTINGS.embedModel,
+      maxRetries: DEFAULT_GPT_SETTINGS.maxRetries
+    });
+
+    const llm = new OpenAI({
+      model: DEFAULT_GPT_SETTINGS?.model,
+      temperature: DEFAULT_GPT_SETTINGS?.temperature,
+      topP: DEFAULT_GPT_SETTINGS.topP,
+      maxRetries: DEFAULT_GPT_SETTINGS.maxRetries
+    });
+
     const serviceContext = serviceContextFromDefaults({
-      chunkOverlap: Settings.chunkOverlap,
-      chunkSize: Settings.chunkSize,
-      embedModel: Settings.embedModel,
-      llm: Settings.llm
+      chunkOverlap: DEFAULT_GPT_SETTINGS.chunkOverlap,
+      chunkSize: DEFAULT_GPT_SETTINGS.chunkSize,
+      embedModel: embedModel,
+      llm: llm
     });
     let documentsLama: Document<Metadata>[] = [];
     const filePatchs = fss.readdirSync(targetPath);
