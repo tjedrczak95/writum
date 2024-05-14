@@ -3,6 +3,7 @@ import * as fss from 'fs';
 import {
   LlamaParseReader,
   MongoDBAtlasVectorSearch,
+  PDFReader,
   Settings,
   VectorStoreIndex,
   serviceContextFromDefaults,
@@ -32,7 +33,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       status: 'ok',
       message: 'Pomyślnie wgrano pliki do bazy danych'
     };
-    const readerLLama = new LlamaParseReader({resultType: 'markdown'});
+    const readerLLama = new PDFReader();
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
       collectionName: 'indexes',
