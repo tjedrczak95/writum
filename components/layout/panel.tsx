@@ -131,7 +131,9 @@ const Panel = ({
       const updatedActiveProject = JSON.parse(JSON.stringify(activeProject));
       let newDocumentIds = updatedActiveProject?.documentIds?.map((documentId: string) => documentId);
       newDocumentIds?.push(...fileNames);
-      let newProjects = [...projects];
+      const updatedProjects = JSON.parse(JSON.stringify(projects));
+
+      let newProjects = updatedProjects?.map((project: Project) => project);
       let newProjectIndex = projects?.findIndex(
         (project) => project?._id === activeProject?._id
       );
