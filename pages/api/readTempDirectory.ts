@@ -27,7 +27,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const targetPath = `/tmp/`;
+  const targetPath = path.join(process?.cwd(), '/tmp/');
   // let filePatchs: string[] = fss.readdirSync(targetPath);
   const { project, userId }: Input = req.body;
   let documentIds: string[] = [];
@@ -54,9 +54,10 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   });
   let documentsLama: Document<Metadata>[] = [];
   try {
-  const filesList = fss.readdirSync(path.join(process.cwd(), targetPath));
+  const filesList = fss.readdirSync(targetPath);
+  res.status(200).json({documents: filesList});
+
   } catch (err) { res.status(500).json({error: err})}
-  res.status(200).json({documents: path.join(process.cwd(), targetPath)});
 
   // filePatchs?.forEach(async (file, index) => {
   //   try {
