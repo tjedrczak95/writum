@@ -2,7 +2,6 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import * as fss from 'fs';
 import {
   Document,
-  LlamaParseReader,
   Metadata,
   MongoDBAtlasVectorSearch,
   PDFReader,
@@ -55,7 +54,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   filePatchs?.forEach(async (file, index) => {
     documentIds.push(file);
     try {
-      documentsLama = await readerLLama?.loadData(targetPath + file);
+      let parsedDocuments = await readerLLama?.loadData(targetPath + file);
+      documentsLama?.push(...parsedDocuments);
     } catch (err) {
       res.status(500).json({ error: err });
     }
