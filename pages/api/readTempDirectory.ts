@@ -57,6 +57,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       let parsedDocuments = await readerLLama?.loadData(targetPath + file);
       documentsLama?.push(...parsedDocuments);
+      res.status(status).json(resultBody);
     } catch (err) {
       res.status(500).json({ error: err });
     }
@@ -70,31 +71,31 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         file_path: file
       };
     });
-    try {
-      fss.rmSync(targetPath + file, { recursive: true, force: true });
-    } catch (err) {
-      res.status(500).json({ error: err });
-    }
-    if (filePatchs?.length === index + 1) {
-      const newProjectObject = {
-        ...project,
-        documentIds: documentIds
-      };
-      try {
-        await updateProject(newProjectObject);
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
-    }
-    try {
-      await VectorStoreIndex.fromDocuments(documentsLama, {
-        storageContext,
-        serviceContext
-      });
-      res.status(status).json(resultBody);
-    } catch (err) {
-      res.status(500).json({ error: err });
-    }
+    // try {
+    //   fss.rmSync(targetPath + file, { recursive: true, force: true });
+    // } catch (err) {
+    //   res.status(500).json({ error: err });
+    // }
+    // if (filePatchs?.length === index + 1) {
+    //   const newProjectObject = {
+    //     ...project,
+    //     documentIds: documentIds
+    //   };
+    //   try {
+    //     await updateProject(newProjectObject);
+    //   } catch (err) {
+    //     res.status(500).json({ error: err });
+    //   }
+    // }
+    // try {
+    //   await VectorStoreIndex.fromDocuments(documentsLama, {
+    //     storageContext,
+    //     serviceContext
+    //   });
+    //   res.status(status).json(resultBody);
+    // } catch (err) {
+    //   res.status(500).json({ error: err });
+    // }
   });
 };
 
