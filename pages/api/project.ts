@@ -1,4 +1,8 @@
-import { deleteFile, deleteFileFromDatabase } from '@/lib/api/file';
+import {
+  deleteFile,
+  deleteFileFromDatabase,
+  deleteProjectFiles
+} from '@/lib/api/file';
 import {
   Project,
   createProject,
@@ -30,13 +34,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const result = await createProject(project);
     result ? res.status(200).send(result) : res.status(500).send('Error');
   } else if (req.method === 'DELETE' && project?.userId === userId) {
-    project?.documentIds?.forEach((documentId) => {
-      try {
-        deleteFileFromDatabase(documentId);
-      } catch (err) {
-        res.status(500).send('Error deleting files');
-      }
-    });
+    try {
+      await deleteProjectFiles(project);
+    } catch (err) {
+      res.status(500).send('Error deleting files');
+    }
     try {
       deleteFile(project?.image);
     } catch (err) {

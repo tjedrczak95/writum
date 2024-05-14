@@ -28,13 +28,9 @@ import SettingsModal, { ModalType } from '@/components/layout/settingsModal';
 import { Button, Modal } from 'flowbite-react';
 import { History, Message, setHistory } from 'src/redux/slice/historySlice';
 import { setUser } from 'src/redux/slice/userSlice';
-import {
-  MarkdownNodeParser,
-  OpenAI,
-  OpenAIEmbedding,
-  Settings
-} from 'llamaindex';
+import { OpenAI, Settings } from 'llamaindex';
 import { DEFAULT_GPT_SETTINGS } from './_app';
+import { redirect } from 'next/navigation';
 
 interface ChatHistoryResponse {
   messages: Message[];
@@ -95,6 +91,13 @@ const Dashboard = ({
     setModalType('addCompetition');
     setToggleChooseModal(false);
     setToggleModal(true);
+  };
+
+  const openHistory = (historyElement: History) => {
+    setCurrentChatHistory(historyElement);
+    let newMessages: MessageProps[] = [];
+    historyElement?.messages?.forEach((message) => newMessages.push({message: message?.content, type: message?.role === 'user' ? 'question' : 'response'}))
+    setMessages(newMessages);
   };
 
   const openCompetitionSettings = () => {
@@ -169,7 +172,8 @@ const Dashboard = ({
         chatHistory: currentChatHistory,
         userId: user?.id,
         projectId: activeProject?._id,
-        competitionId: activeCompetition?._id
+        competitionId: activeCompetition?._id,
+        gptSettings: user?.settings?.gptSettings
       })
     });
     const response = await result?.json();
@@ -283,6 +287,7 @@ const Dashboard = ({
         setActiveProject={setActiveProject}
         deleteProject={deleteProject}
         activeCompetition={activeCompetition}
+        openHistory={openHistory}
       />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div className="w-full">
@@ -334,7 +339,7 @@ const Dashboard = ({
                   }
                 />
               </RoundButton>
-              <RoundButton>
+              <RoundButton className="hidden">
                 <UserIcon width={32} height={25} color="#86198f" />
               </RoundButton>
             </div>
@@ -383,7 +388,7 @@ const Dashboard = ({
         show={toggleModal}
         onClose={() => setToggleModal(false)}
         size="5xl"
-        className="bg-zinc-800 bg-opacity-50"
+        className="bg-zinc-800 bg-opacity-90"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black">
@@ -410,7 +415,7 @@ const Dashboard = ({
         show={toggleChooseModal}
         onClose={() => setToggleChooseModal(false)}
         size="lg"
-        className="bg-zinc-800 bg-opacity-50"
+        className="bg-zinc-800 bg-opacity-90"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black rounded items-center justify-center flex">
@@ -449,17 +454,16 @@ const Dashboard = ({
 };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const embedModel = new OpenAIEmbedding({
-    model: 'text-embedding-3-large',
-    dimensions: 256
-  });
-
-  const nodeParser = new MarkdownNodeParser();
-  Settings.chunkOverlap = 400;
-  Settings.chunkSize = 800;
-  Settings.embedModel = embedModel;
-  Settings.nodeParser = nodeParser;
   const session = await getServerSession(context.req, context.res, authOptions);
+  if (!session?.user) {
+    return {
+      redirect: {
+        permanent: false,
+        destination: '/'
+      },
+      props: {}
+    };
+  }
   const fetchedUser = await getUser(session?.user?.email ?? '');
   let llm = new OpenAI({
     ...(fetchedUser?.settings?.gptSettings ?? DEFAULT_GPT_SETTINGS)

@@ -1,4 +1,11 @@
-import { Button, Label, Modal, RangeSlider, TextInput } from 'flowbite-react';
+import {
+  Button,
+  Label,
+  Modal,
+  RangeSlider,
+  TextInput,
+  Tooltip
+} from 'flowbite-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { RootState } from '@/lib/store';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -6,6 +13,7 @@ import { toast } from 'react-toastify';
 import { DEFAULT_GPT_SETTINGS, GPT_Settings } from 'pages/_app';
 import { setUser } from 'src/redux/slice/userSlice';
 import { useEffect, useRef, useState } from 'react';
+import { InformationCircleIcon } from '@heroicons/react/solid';
 
 interface ModalProps {
   toggleModal: boolean;
@@ -57,7 +65,9 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
             ...user?.settings,
             gptSettings: {
               ...methods?.getValues(),
-              temperature: parseInt(methods?.getValues()?.temperature?.toString() ?? '0'),
+              temperature: parseInt(
+                methods?.getValues()?.temperature?.toString() ?? '0'
+              ),
               topP: parseInt(methods?.getValues()?.topP?.toString() ?? '0')
             }
           }
@@ -81,18 +91,18 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
     setToggleModal(false);
   };
 
-  useEffect(() => 
-  {methods.setValue('temperature', user?.settings?.gptSettings?.temperature);
-  methods.setValue('topP', user?.settings?.gptSettings?.topP);
-  setTemperature(user?.settings?.gptSettings?.temperature?.toString());
-  setTopP( user?.settings?.gptSettings?.topP?.toString())
-  }, [user])
+  useEffect(() => {
+    methods.setValue('temperature', user?.settings?.gptSettings?.temperature);
+    methods.setValue('topP', user?.settings?.gptSettings?.topP);
+    setTemperature(user?.settings?.gptSettings?.temperature?.toString());
+    setTopP(user?.settings?.gptSettings?.topP?.toString());
+  }, [user]);
   return (
     <Modal
       popup
       show={toggleModal}
       size="sm"
-      className="bg-zinc-800 bg-opacity-50"
+      className="bg-zinc-800 bg-opacity-90"
       onClose={() => setToggleModal(false)}
     >
       <Modal.Header className="bg-black" />
@@ -104,11 +114,20 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
             </h3>
             <div>
               <div className="text-white w-full flex flex-row justify-between">
-                <Label
-                  htmlFor="temperature"
-                  value="Temperature"
-                  className="text-white"
-                />
+                <div className="flex flex-row gap-2 items-center">
+                  <Label
+                    htmlFor="temperature"
+                    value="Temperature"
+                    className="text-white"
+                  />
+                  <Tooltip
+                    content="
+Kontroluje losowość: Obniżenie powoduje mniej losowych odpowiedzi. W miarę zbliżania się do zera model stanie się deterministyczny i powtarzalny."
+                    style="light"
+                  >
+                    <InformationCircleIcon color="white" className="w-5" />
+                  </Tooltip>
+                </div>
                 <Label
                   htmlFor="temperature"
                   value={temperature?.toString()}
@@ -126,8 +145,20 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
             </div>
             <div>
               <div className="text-white w-full flex flex-row justify-between">
-                <Label htmlFor="top-p" value="Top P" className="text-white" />
-                <Label htmlFor="top-p" value={topP?.toString()} className="text-white" />
+                <div className="flex flex-row gap-2 items-center">
+                  <Label htmlFor="top-p" value="Top P" className="text-white" />
+                  <Tooltip
+                    content="Kontroluje różnorodność poprzez próbkowanie jądra: 0,5 oznacza, że brana jest pod uwagę połowa wszystkich opcji ważonych prawdopodobieństwem."
+                    style="light"
+                  >
+                    <InformationCircleIcon color="white" className="w-5" />
+                  </Tooltip>
+                </div>
+                <Label
+                  htmlFor="top-p"
+                  value={topP?.toString()}
+                  className="text-white"
+                />
               </div>
               <RangeSlider
                 max={1}
@@ -135,7 +166,6 @@ const SettingsModal = ({ setToggleModal, toggleModal }: ModalProps) => {
                 id="top-p"
                 {...methods?.register('topP')}
                 onChange={(e) => setTopP(e?.target?.value ?? '')}
-
               />
             </div>
             <Button

@@ -8,14 +8,22 @@ import {
   VectorIndexRetriever,
   RetrieveParams,
   NodeWithScore,
-  Settings,
   MongoDBAtlasVectorSearch,
   Metadata,
-  BaseNode,
   Document,
-  OpenAIEmbedding
+  OpenAIEmbedding,
+  OpenAI
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { DEFAULT_GPT_SETTINGS, GPT_Settings } from 'pages/_app';
+
+export const config = {
+  api: {
+    maxDuration: 60
+  }
+};
+
+export const maxDuration = 60;
 
 export type VectorAppIndexRetrieverOptions = {
   index: VectorStoreIndex;
@@ -101,6 +109,7 @@ interface Input {
   userId: string;
   projectId: string;
   competitionId: string;
+  gptSettings: GPT_Settings;
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -108,24 +117,33 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
-  const embedModel = new OpenAIEmbedding({
-    model: 'text-embedding-3-large',
-    dimensions: 256
-  });
-  Settings.embedModel = embedModel;
-  const { query, chatHistory, userId, competitionId, projectId }: Input =
+  const { query, chatHistory, userId, competitionId, projectId, gptSettings }: Input =
     req.body;
+    
   if (query) {
+    const GPT_SETTINGS = {...DEFAULT_GPT_SETTINGS, ...gptSettings};
+    const embedModel = new OpenAIEmbedding({
+      dimensions: GPT_SETTINGS.dimensions,
+      model: GPT_SETTINGS.embedModel,
+      maxRetries: GPT_SETTINGS.maxRetries
+    });
+  
+    const llm = new OpenAI({
+      model: GPT_SETTINGS?.model,
+      temperature: GPT_SETTINGS?.temperature,
+      topP: GPT_SETTINGS.topP,
+      maxRetries: GPT_SETTINGS.maxRetries
+    });
     const vector_store = new MongoDBAtlasVectorSearch({
       dbName: 'llamaindex_db',
       collectionName: 'indexes',
       indexName: 'vector_index'
     });
     const serviceContext = serviceContextFromDefaults({
-      chunkOverlap: Settings.chunkOverlap,
-      chunkSize: Settings.chunkSize,
+      chunkOverlap: GPT_SETTINGS.chunkOverlap,
+      chunkSize: GPT_SETTINGS.chunkSize,
       embedModel: embedModel,
-      llm: Settings.llm
+      llm: llm
     });
     const vector_store_index = await VectorStoreIndex.fromVectorStore(
       vector_store,
@@ -160,7 +178,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const chatEngine = new ContextChatEngine({
       retriever: retriever,
       chatHistory: chatHistory?.messages,
-      chatModel: Settings.llm
+      chatModel: llm
     });
     try {
       const response = await chatEngine.chat({ message: query });
