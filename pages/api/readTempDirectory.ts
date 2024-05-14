@@ -44,41 +44,42 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     });
 
     const serviceContext = serviceContextFromDefaults({chunkOverlap: Settings.chunkOverlap, chunkSize: Settings.chunkSize, embedModel: Settings.embedModel, llm: Settings.llm});
-    try {
-    filePatchs?.forEach(async (file, index) => {
-      documentIds.push(file);
-      let documentsLama = await readerLLama?.loadData(targetPath + file);
-      documentsLama?.forEach((document, index) => {
-        documentsLama[index].metadata = {
-          ...documentsLama[index].metadata,
-          userId: userId,
-          projectId: project?.type === 'project' ? project?._id : undefined,
-          competitionId: project?.type === 'competition' ? project?._id : undefined,
-          file_path: file
-        };
-      });
-      let llamaIds = documentsLama?.map((doc) => doc?.metadata?.file_path);
-      fss.rmSync(targetPath + file, { recursive: true, force: true });
-      if (filePatchs?.length === index + 1) {
-        const newProjectObject = {
-          ...project,
-          documentIds: documentIds
-        };
-        await updateProject(newProjectObject);
-      }
-      // await VectorStoreIndex.fromDocuments(
-      //   documentsLama,
-      //   {
-      //     storageContext,
-      //     serviceContext
-      //   }
-      // );
-      res.status(status).json(resultBody);
-    });
-  } catch (err) {
-    status = 500;
-    res.status(status).json({error: err});
-  }
+  //   try {
+  //   filePatchs?.forEach(async (file, index) => {
+  //     documentIds.push(file);
+  //     let documentsLama = await readerLLama?.loadData(targetPath + file);
+  //     documentsLama?.forEach((document, index) => {
+  //       documentsLama[index].metadata = {
+  //         ...documentsLama[index].metadata,
+  //         userId: userId,
+  //         projectId: project?.type === 'project' ? project?._id : undefined,
+  //         competitionId: project?.type === 'competition' ? project?._id : undefined,
+  //         file_path: file
+  //       };
+  //     });
+  //     let llamaIds = documentsLama?.map((doc) => doc?.metadata?.file_path);
+  //     fss.rmSync(targetPath + file, { recursive: true, force: true });
+  //     if (filePatchs?.length === index + 1) {
+  //       const newProjectObject = {
+  //         ...project,
+  //         documentIds: documentIds
+  //       };
+  //       await updateProject(newProjectObject);
+  //     }
+  //     await VectorStoreIndex.fromDocuments(
+  //       documentsLama,
+  //       {
+  //         storageContext,
+  //         serviceContext
+  //       }
+  //     );
+  //     res.status(status).json(resultBody);
+  //   });
+  // } catch (err) {
+  //   status = 500;
+  //   res.status(status).json({error: err});
+  // }
+  res.status(200).json({message: 'Git'})
 };
 
 export default handler;
