@@ -166,7 +166,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       });
     }
     else {
-      res.status(500).json(response);
+      res.status(500).json({error: "error"});
     }
   } else {
     await res.revalidate(`/`);
