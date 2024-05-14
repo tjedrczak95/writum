@@ -13,7 +13,6 @@ import { ModalType } from './settingsModal';
 import ProjectSettings from './projectSettings';
 import { ObjectId } from 'bson';
 import { setProjects } from 'src/redux/slice/projectsSlice';
-import { json } from 'stream/consumers';
 
 interface PanelProps {
   setActiveProject: (project: Project) => void;
@@ -123,7 +122,7 @@ const Panel = ({
       });
 
     /* Send request to our api route */
-    const uploadPromise = fetch('/api/uploadFiles', {
+    const uploadPromise = fetch('/api/uploadAndIndexFiles', {
       method: 'POST',
       body: formData
     });
@@ -148,21 +147,6 @@ const Panel = ({
       newProjects[newProjectIndex].documentIds = newDocumentIds;
       dispatch(setProjects(newProjects));
       setActiveProject(newProjects[newProjectIndex]);
-      const databasePromise = fetch('/api/readTempDirectory', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          project: { ...activeProject },
-          userId: activeProject?.userId
-        })
-      });
-      toast.promise(databasePromise, {
-        pending: 'Indeksowanie plików',
-        success: 'Pomyślnie zindeksowano pliki',
-        error: 'Błąd'
-      });
     }
   };
 

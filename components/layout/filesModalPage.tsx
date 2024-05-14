@@ -39,6 +39,8 @@ const FilesModalPage = ({
     const formData = new FormData();
     const files = ref?.current?.files;
     const fileNames: string[] = [];
+    formData.append('project', JSON.stringify(project));
+    formData.append('userId', JSON.stringify(user?.id));
     files &&
       Object.values(files).forEach((file) => {
         formData.append('file', file);
@@ -46,7 +48,7 @@ const FilesModalPage = ({
       });
 
     /* Send request to our api route */
-    const uploadPromise = fetch('/api/uploadFiles', {
+    const uploadPromise = fetch('/api/uploadAndIndexFiles', {
       method: 'POST',
       body: formData
     });
@@ -58,33 +60,15 @@ const FilesModalPage = ({
     });
 
     if (response?.ok) {
-      const databasePromise = fetch('/api/readTempDirectory', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          project: { ...project },
-          userId: project?.userId
-        })
-      });
-
-      const response = await toast.promise(databasePromise, {
-        pending: 'Wgrywanie plików',
-        success: 'Pomyślnie wgrano pliki',
-        error: 'Błąd'
-      });
-      if (response?.ok) {
-        let newDocumentIds = project?.documentIds;
-        newDocumentIds?.push(...fileNames);
-        setValue('documentIds', newDocumentIds);
-        let newProjects = [...projects];
-        let newProjectIndex = projects?.findIndex(
-          (project) => project?._id === getValues()._id
-        );
-        newProjects[newProjectIndex] = getValues();
-        dispatch(setProjects(newProjects));
-      }
+      let newDocumentIds = project?.documentIds;
+      newDocumentIds?.push(...fileNames);
+      setValue('documentIds', newDocumentIds);
+      let newProjects = [...projects];
+      let newProjectIndex = projects?.findIndex(
+        (project) => project?._id === getValues()._id
+      );
+      newProjects[newProjectIndex] = getValues();
+      dispatch(setProjects(newProjects));
     }
   };
 
@@ -149,7 +133,9 @@ const FilesModalPage = ({
       <div className="flex flex-row items-center justify-center">
         {' '}
         {type?.includes('add') ? (
-          <p className='text-white'>Pliki będzie można przesłać po dodaniu projektu/konkursu</p>
+          <p className="text-white">
+            Pliki będzie można przesłać po dodaniu projektu/konkursu
+          </p>
         ) : (
           <Button
             className="rounded-2xl text-white bg-fuchsia-800 hover:bg-fuchsia-900 h-11 mt-5 flex flex-row items-center justify-center font-bold"
