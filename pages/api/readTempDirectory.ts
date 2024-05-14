@@ -52,15 +52,17 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     llm: Settings.llm
   });
   let documentsLama: Document<Metadata>[] = [];
-  filePatchs?.forEach(async (file, index) => {
-    try {
-      documentIds.push(file);
+  res.status(200).json({documents: filePatchs});
+
+  // filePatchs?.forEach(async (file, index) => {
+  //   try {
+  //     documentIds.push(file);
       // let parsedDocuments = await readerLLama?.loadData(targetPath + file);
       // documentsLama?.push(...parsedDocuments);
-      res.status(status).json({file: targetPath + file});
-    } catch (err) {
-      res.status(500).json({ error: err });
-    }
+    //   res.status(status).json({file: targetPath + file});
+    // } catch (err) {
+    //   res.status(500).json({ error: err });
+    // }
     // documentsLama?.forEach((document, index) => {
     //   documentsLama[index].metadata = {
     //     ...documentsLama[index].metadata,
@@ -96,7 +98,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     // } catch (err) {
     //   res.status(500).json({ error: err });
     // }
-  });
+  // });
 };
 
 export default handler;
