@@ -16,10 +16,11 @@ import {
 
 export const config = {
   api: {
-    bodyParser: false,
-    maxDuration: 60,
-  }
+    bodyParser: false
+    }
 };
+
+export const maxDuration = 300;
 
 type ProcessedFiles = Array<[string, formidable.File]>;
 
