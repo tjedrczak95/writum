@@ -52,15 +52,16 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      await fs
-        .rename(tempPath, targetPath + file[1].originalFilename)
-        ?.catch((err) => {
-          status = 500;
-          resultBody = {
-            status: 'fail',
-            message: err
-          };
-        });
+      res.status(200).json({path: tempPath});
+      // await fs
+      //   .rename(tempPath, targetPath + file[1].originalFilename)
+      //   ?.catch((err) => {
+      //     status = 500;
+      //     resultBody = {
+      //       status: 'fail',
+      //       message: err
+      //     };
+      //   });
     }
   }
   res.status(status).json(resultBody);
