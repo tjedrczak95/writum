@@ -15,7 +15,7 @@ interface Input {
 }
 
 export const config = {
-  maxDuration: 120,
+  maxDuration: 60,
 };
 
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
