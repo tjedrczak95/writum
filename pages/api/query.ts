@@ -156,17 +156,16 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       chatHistory: chatHistory?.messages,
       chatModel: Settings.llm
     });
-    const response = await chatEngine.chat({ message: query });
-    if (response) {
+    try {
+      const response = await chatEngine.chat({ message: query });
       res.status(200).json({
         payload: {
           result: response,
           chatHistory: chatEngine?.chatHistory
         }
       });
-    }
-    else {
-      res.status(500).json({error: "error"});
+    } catch (err) {
+      res.status(500).json({ error: err });
     }
   } else {
     await res.revalidate(`/`);
