@@ -48,24 +48,24 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       await fs.access(targetPath);
     } catch (e) {
-      await fs.mkdir(targetPath);
+      try {
+        await fs.mkdir(targetPath);
+      } catch (err) {
+        res.status(500).json({ error: err });
+      }
     }
 
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      await fs
-        .rename(tempPath, targetPath + file[1].originalFilename)
-        ?.catch((err) => {
-          status = 500;
-          resultBody = {
-            status: 'fail',
-            message: err
-          };
-        });
+      try {
+        await fs.rename(tempPath, targetPath + file[1].originalFilename);
+      } catch (err) {
+        res.status(500).json({ error: err });
+      }
     }
   }
-  res.status(status).json({folder: path.join(process?.cwd(), targetPath )});
+  res.status(status).json(resultBody);
 };
 
 export default handler;
