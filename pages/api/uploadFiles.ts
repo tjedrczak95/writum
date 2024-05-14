@@ -55,15 +55,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     for (const file of files) {
       const tempPath = file[1].filepath;
       const tempFolderFiles = fss.readdirSync(tempPath);
-      await fs
-        .copyFile(tempPath + file[1].newFilename, targetPath + file[1].originalFilename)
-        ?.catch((err) => {
-          status = 500;
-          resultBody = {
-            status: 'fail',
-            message: err
-          };
-        });
+      // await fs
+      //   .copyFile(tempPath + file[1].newFilename, targetPath + file[1].originalFilename)
+      //   ?.catch((err) => {
+      //     status = 500;
+      //     resultBody = {
+      //       status: 'fail',
+      //       message: err
+      //     };
+      //   });
         res.status(200).json({tempFolderFiles: tempFolderFiles, fileName: file[1].newFilename})
     }
   }
