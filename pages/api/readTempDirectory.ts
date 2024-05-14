@@ -39,18 +39,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       collectionName: 'indexes',
       indexName: 'vector_index'
     });
-    console?.log('a');
     const storageContext = await storageContextFromDefaults({
       vectorStore: atlas_vector_search
     });
 
     const serviceContext = serviceContextFromDefaults({chunkOverlap: Settings.chunkOverlap, chunkSize: Settings.chunkSize, embedModel: Settings.embedModel, llm: Settings.llm});
-    console?.log('on Try');
     try {
     filePatchs?.forEach(async (file, index) => {
       documentIds.push(file);
       let documentsLama = await readerLLama?.loadData(targetPath + file);
-      console?.log('after load data');
       documentsLama?.forEach((document, index) => {
         documentsLama[index].metadata = {
           ...documentsLama[index].metadata,
@@ -61,28 +58,21 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
         };
       });
       let llamaIds = documentsLama?.map((doc) => doc?.metadata?.file_path);
-      console?.log('removing');
       fss.rmSync(targetPath + file, { recursive: true, force: true });
-      console?.log('after removing');
       if (filePatchs?.length === index + 1) {
-        console?.log(documentIds);
-        console?.log(filePatchs?.length);
         const newProjectObject = {
           ...project,
           documentIds: documentIds
         };
-        console?.log('updating project');
         await updateProject(newProjectObject);
-        console?.log('after updating project');
       }
-      await VectorStoreIndex.fromDocuments(
-        documentsLama,
-        {
-          storageContext,
-          serviceContext
-        }
-      );
-      console?.log('saving to database ended');
+      // await VectorStoreIndex.fromDocuments(
+      //   documentsLama,
+      //   {
+      //     storageContext,
+      //     serviceContext
+      //   }
+      // );
       res.status(status).json(resultBody);
     });
   } catch (err) {
