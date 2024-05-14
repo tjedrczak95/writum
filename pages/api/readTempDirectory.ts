@@ -53,8 +53,8 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   });
   let documentsLama: Document<Metadata>[] = [];
   filePatchs?.forEach(async (file, index) => {
-    documentIds.push(file);
     try {
+      documentIds.push(file);
       // let parsedDocuments = await readerLLama?.loadData(targetPath + file);
       // documentsLama?.push(...parsedDocuments);
       res.status(status).json({file: targetPath + file});
