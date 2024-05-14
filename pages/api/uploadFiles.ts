@@ -67,10 +67,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   try {
   const filesList = fss.readdirSync(__dirname);
-  res.status(status).json(filesList);
+  const serverFilesList = fss.readdirSync(process?.cwd());
+  res.status(status).json({fa: filesList, fb: serverFilesList});
   }
   catch (err) { res.status(500).json({error: err})}
-  res.status(status).json({message: 'ok'});
+  res.status(status).json({message: 'okk'});
 };
 
 export default handler;
