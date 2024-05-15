@@ -93,6 +93,13 @@ const Dashboard = ({
     setToggleModal(true);
   };
 
+  const openHistory = (historyElement: History) => {
+    setCurrentChatHistory(historyElement);
+    let newMessages: MessageProps[] = [];
+    historyElement?.messages?.forEach((message) => newMessages.push({message: message?.content, type: message?.role === 'user' ? 'question' : 'response'}))
+    setMessages(newMessages);
+  };
+
   const openCompetitionSettings = () => {
     setModalTitle('');
     setModalType('competition');
@@ -280,6 +287,7 @@ const Dashboard = ({
         setActiveProject={setActiveProject}
         deleteProject={deleteProject}
         activeCompetition={activeCompetition}
+        openHistory={openHistory}
       />
       <div className="flex gap-5 max-md:flex-wrap w-full items-start justify-between flex-col">
         <div className="w-full">
@@ -331,7 +339,7 @@ const Dashboard = ({
                   }
                 />
               </RoundButton>
-              <RoundButton>
+              <RoundButton className="hidden">
                 <UserIcon width={32} height={25} color="#86198f" />
               </RoundButton>
             </div>
@@ -380,7 +388,7 @@ const Dashboard = ({
         show={toggleModal}
         onClose={() => setToggleModal(false)}
         size="5xl"
-        className="bg-zinc-800 bg-opacity-50"
+        className="bg-zinc-800 bg-opacity-90"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black">
@@ -407,7 +415,7 @@ const Dashboard = ({
         show={toggleChooseModal}
         onClose={() => setToggleChooseModal(false)}
         size="lg"
-        className="bg-zinc-800 bg-opacity-50"
+        className="bg-zinc-800 bg-opacity-90"
       >
         <Modal.Header className="bg-transparent absolute w-full right-0 border-0" />
         <Modal.Body className="bg-black rounded items-center justify-center flex">

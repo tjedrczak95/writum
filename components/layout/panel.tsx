@@ -19,13 +19,15 @@ interface PanelProps {
   activeProject: Project | null;
   activeCompetition: Project | null;
   deleteProject?: (_id: string | ObjectId, type: string) => void;
+  openHistory: (historyElement: History) => void;
 }
 
 const Panel = ({
   activeProject,
   activeCompetition,
   setActiveProject,
-  deleteProject
+  deleteProject,
+  openHistory
 }: PanelProps) => {
   const [files, setFiles] = useState<File[]>();
   const { projects } = useAppSelector((state: RootState) => state?.projects);
@@ -102,7 +104,36 @@ const Panel = ({
     ref.current?.click();
   };
 
-  const openHistory = () => {
+  const clearProjectDatabase = async () => {
+    const deletePromise = fetch('/api/file', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        project: activeProject
+      })
+    });
+    const response = await toast.promise(deletePromise, {
+      pending: 'Usuywanie',
+      success: 'Usunięto',
+      error: 'Błąd'
+    });
+    if (response?.ok) {
+      if (response?.ok) {
+        const updatedProjects = JSON.parse(JSON.stringify(projects));
+        let newProjects = updatedProjects?.map((project: Project) => project);
+        let newProjectIndex = projects?.findIndex(
+          (project) => project?._id === project?._id
+        );
+        newProjects[newProjectIndex].documentIds = [];
+        dispatch(setProjects(newProjects));
+        setActiveProject(newProjects[newProjectIndex]);
+      }
+    }
+  };
+
+  const openHistoryModal = () => {
     setModalTitle('Historia czatu');
     setModalType('history');
     setToggleModal(true);
@@ -163,7 +194,7 @@ const Panel = ({
       </header>
       <hr className="shrink-0 mt-7 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-3.5 items-center">
-        <h2 className="text-base text-fuchsia-900">Projekty</h2>
+        <h2 className="text-base text-fuchsia-600">Projekt</h2>
         {projects && projects?.length > 0 && (
           <Button
             onClick={() => openChooseProject()}
@@ -195,7 +226,7 @@ const Panel = ({
       </section>
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5">
-        <h2 className="text-base text-fuchsia-900">Historia</h2>
+        <h2 className="text-base text-fuchsia-600">Historia</h2>
         {currentHistory && currentHistory?.length > 0 && (
           <button
             className="text-sm text-right text-fuchsia-500 underline"
@@ -210,11 +241,12 @@ const Panel = ({
           key={index}
           historyElement={historyElement}
           deleteHistoryElement={deleteHistoryElement}
+          openHistory={openHistory}
         />
       ))}
       {currentHistory && currentHistory?.length > 0 && (
         <button
-          onClick={() => openHistory()}
+          onClick={() => openHistoryModal()}
           className="self-center mt-5 text-xs text-center text-fuchsia-500 underline"
         >
           Pokaż wszystko
@@ -222,7 +254,7 @@ const Panel = ({
       )}
       <hr className="shrink-0 mt-5 h-px bg-black" />
       <section className="flex gap-5 justify-between mt-5 whitespace-nowrap">
-        <h2 className="text-base text-fuchsia-900">Nauczanie</h2>
+        <h2 className="text-base text-fuchsia-600">Nauczanie</h2>
         <input
           type="file"
           ref={ref}
@@ -235,10 +267,10 @@ const Panel = ({
       <Button
         className="rounded-2xl text-white bg-fuchsia-800 hover:bg-fuchsia-900 h-11 mt-5 flex flex-row items-center justify-center font-bold"
         color="fuchsia"
-        onClick={openFileDialog}
+        onClick={(activeProject?.documentIds && activeProject?.documentIds?.length > 0) ? clearProjectDatabase :openFileDialog}
       >
         {activeProject?.documentIds && activeProject?.documentIds?.length > 0
-          ? 'Naucz od nowa'
+          ? 'Wyczyść bazę projektu'
           : 'Prześlij pliki'}
       </Button>
       <button className="flex gap-3 self-center px-16 py-1.5 mt-11 text-xs text-center text-fuchsia-500 whitespace-nowrap rounded-xl border border-fuchsia-500 border-solid bg-zinc-800">
@@ -302,6 +334,8 @@ const Panel = ({
                   key={index}
                   historyElement={historyElement}
                   deleteHistoryElement={deleteHistoryElement}
+                  openHistory={openHistory}
+                  closeModal={setToggleModal}
                 />
               ))}
           </div>
