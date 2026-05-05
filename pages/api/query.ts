@@ -15,6 +15,8 @@ import {
   OpenAI
 } from 'llamaindex';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { getServerSession } from 'next-auth';
+import { authOptions } from './auth/[...nextauth]';
 import { DEFAULT_GPT_SETTINGS, GPT_Settings } from 'pages/_app';
 
 export const config = {
@@ -117,6 +119,13 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+
+  const session = await getServerSession(req, res, authOptions);
+  if (!session?.user) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
   const { query, chatHistory, userId, competitionId, projectId, gptSettings }: Input =
     req.body;
     

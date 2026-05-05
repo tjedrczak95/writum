@@ -15,7 +15,6 @@ export default async function handler(
       const result = await searchUser(req.query.query as string);
       return res.status(200).json(result);
     } catch (e: any) {
-      console.log(e);
       return res.status(500).json({
         error: e.toString()
       });
@@ -25,7 +24,6 @@ export default async function handler(
       const result = await updateUser({...user});
       return res.status(200).json(result);
     } catch (e: any) {
-      console.log(e);
       return res.status(500).json({
         error: e.toString()
       });

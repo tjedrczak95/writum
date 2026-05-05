@@ -23,7 +23,7 @@ export async function uploadFile(fileName: string, contentType: string) {
     });
     return { url, fields };
   } catch (error) {
-    console?.error(error);
+    console.error(error);
     return { error: error };
   }
 }
@@ -63,7 +63,6 @@ export async function deleteFile(fileName: string) {
 
 export async function deleteProjectFiles(project: Project) {
   const client = await clientPromise;
-  console?.log(project);
   const collection = client.db('llamaindex_db').collection('indexes');
   const projectIdQuery = { 'metadata.projectId': { $eq: project?._id } };
   const competitionIdQuery = {
