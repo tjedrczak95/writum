@@ -1,41 +1,73 @@
-# MongoDB Starter – Developer Directory
+# Writum
 
-A developer directory built on [Next.js](https://nextjs.org/) and [MongoDB Atlas](https://www.mongodb.com/atlas/database), deployed on [Vercel](https://vercel.com/) with the [Vercel + MongoDB integration](https://vercel.com/integrations/mongodbatlas).
+Aplikacja webowa wspomagająca automatyzację pracy biurowej przy składaniu wniosków projektowych i konkursowych. Pozwala uploadować dokumenty PDF, indeksować je wektorowo i prowadzić z nimi rozmowę przy użyciu GPT.
 
-![](/public/og.png)
+## Funkcjonalności
 
-Featured on the [MongoDB World](https://www.mongodb.com/world-2022) keynote.
+- Logowanie przez Google OAuth
+- Tworzenie projektów i konkursów (osobne przestrzenie dla dokumentów)
+- Upload plików PDF do AWS S3 z automatycznym indeksowaniem wektorowym (LlamaIndex + MongoDB Atlas)
+- Czat RAG — zadawaj pytania do swoich dokumentów, model odpowiada w oparciu o ich treść
+- Historia rozmów zapisywana w bazie
+- Konfiguracja ustawień GPT (model, temperatura, chunk size itp.)
+- Formularz kontaktowy przez SMTP
 
-## Deployment Instructions
+## Tech stack
 
-You will need to create a [GitHub OAuth App](https://docs.github.com/en/developers/apps/building-oauth-apps/creating-an-oauth-app) to use this starter. Here are the steps:
+- [Next.js 14](https://nextjs.org/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/) + [Flowbite React](https://flowbite-react.com/)
+- [NextAuth.js](https://next-auth.js.org/) (Google OAuth)
+- [MongoDB Atlas](https://www.mongodb.com/atlas) (baza danych + wyszukiwanie wektorowe)
+- [AWS S3](https://aws.amazon.com/s3/) (przechowywanie plików)
+- [LlamaIndex](https://www.llamaindex.ai/) (indeksowanie i retrieval)
+- [OpenAI](https://openai.com/) (GPT-3.5-turbo-16k + text-embedding-3-large)
+- [Redux Toolkit](https://redux-toolkit.js.org/) (zarządzanie stanem)
 
-1. Go to https://github.com/settings/developers and create a new OAuth application
-2. Name your application **"MongoDB Starter"**
-3. Set the homepage URL to **`https://vercel.app`** for now (we'll change this later)
-4. Set the authorization callback URL to **`https://vercel.app/api/auth/callback/github`** for now (we'll change this later)
-5. Click "Register application".
-6. Once the application is created, copy the "Client ID". This will be your **`GITHUB_CLIENT_ID`**.
-7. Generate a new client secret and copy that too. This will be your **`GITHUB_CLIENT_SECRET`**.
-8. Generate a random secret [here](https://generate-secret.vercel.app/32). This will be your **`NEXTAUTH_SECRET`**.
-9. Click on this button below to clone and deploy this template to Vercel.
+## Wymagania
 
-  [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fmongodb-starter&project-name=mongodb-nextjs&repository-name=mongodb-nextjs&demo-title=MongoDB%20Developer%20Directory&demo-description=Log%20in%20with%20GitHub%20to%20create%20a%20directory%20of%20contacts.&demo-url=https%3A%2F%2Fmongodb.vercel.app%2F&demo-image=https%3A%2F%2Fmongodb.vercel.app%2Fog.png&integration-ids=oac_jnzmjqM10gllKmSrG0SGrHOH&env=GITHUB_CLIENT_ID,GITHUB_CLIENT_SECRET,NEXTAUTH_SECRET&envDescription=Instructions%20on%20how%20to%20configure%20these%20env%20vars:&envLink=https://github.com/vercel/mongodb-starter/blob/main/.env.example)
+- Node.js 18+
+- Konto MongoDB Atlas z włączonym Vector Search (`vector_index`) i Full-Text Search (`text_index`) na kolekcji `llamaindex_db.indexes`
+- Bucket AWS S3 z publicznym dostępem do odczytu
+- Aplikacja Google OAuth w Google Cloud Console
+- Klucz API OpenAI
 
-10. Once your application is deployed, **edit the homepage & callback URLs in your GitHub OAuth App to match your deployment URL**.
+## Uruchomienie lokalne
 
-## Demo
+1. Sklonuj repozytorium:
 
-https://mongodb.vercel.app
+```bash
+git clone https://github.com/<twoj-login>/writum.git
+cd writum
+```
 
-## Vercel + MongoDB Integration
+2. Zainstaluj zależności:
 
-https://vercel.com/integrations/mongodbatlas
+```bash
+npm install
+```
 
-## Tech Stack
+3. Skopiuj plik ze zmiennymi środowiskowymi i uzupełnij wartości:
 
-- [Next.js](https://nextjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [NextAuth.js](https://next-auth.js.org/)
-- [MongoDB Atlas](https://www.mongodb.com/atlas/database)
-- [Vercel](https://vercel.com/)
+```bash
+cp .env.example .env.local
+```
+
+4. Uruchom serwer deweloperski:
+
+```bash
+npm run dev
+```
+
+Aplikacja będzie dostępna pod adresem `http://localhost:3000`.
+
+## Konfiguracja MongoDB Atlas
+
+W klastrze MongoDB Atlas należy utworzyć dwa indeksy na kolekcji `llamaindex_db.indexes`:
+
+- **Vector Search index** o nazwie `vector_index` — na polu `embedding` (wymiary: 256)
+- **Full-Text Search index** o nazwie `text_index` — na polu `text`
+
+## Zmienne środowiskowe
+
+Wszystkie wymagane zmienne środowiskowe opisane są w pliku [`.env.example`](.env.example).

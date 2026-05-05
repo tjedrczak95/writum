@@ -15,6 +15,8 @@ import {
   serviceContextFromDefaults,
   storageContextFromDefaults
 } from 'llamaindex';
+import { getServerSession } from 'next-auth';
+import { authOptions } from './auth/[...nextauth]';
 import { DEFAULT_GPT_SETTINGS } from 'pages/_app';
 
 export const config = {
@@ -34,58 +36,58 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return;
   }
 
+  const session = await getServerSession(req, res, authOptions);
+  if (!session?.user) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+
   const targetPath = '/tmp/';
   let userId = '';
-  let project: Project;
-  let status = 200,
-    resultBody = { status: 'ok', message: 'Pliki wczytano pomyślnie!' };
+  let project: Project | undefined;
 
-  /* Get files using formidable */
-  const files = await new Promise<ProcessedFiles | undefined>(
-    (resolve, reject) => {
-      const form = new formidable.IncomingForm();
-      const files: ProcessedFiles = [];
-      form.on('file', function (field, file) {
-        files.push([field, file]);
-      });
-      form.on('end', () => resolve(files));
-      form.on('error', (err) => reject(err));
-      form.parse(req, (e, el) => {
-        userId = el?.userId?.toString()?.replaceAll(`"`, '') ?? '';
-        project = JSON.parse(el?.project?.toString() ?? '');
-      });
+  try {
+    /* Get files using formidable */
+    const files = await new Promise<ProcessedFiles | undefined>(
+      (resolve, reject) => {
+        const form = new formidable.IncomingForm();
+        const files: ProcessedFiles = [];
+        form.on('file', function (field, file) {
+          files.push([field, file]);
+        });
+        form.on('end', () => resolve(files));
+        form.on('error', (err) => reject(err));
+        form.parse(req, (e, el) => {
+          userId = el?.userId?.toString()?.replaceAll(`"`, '') ?? '';
+          project = JSON.parse(el?.project?.toString() ?? '');
+        });
+      }
+    );
+
+    if (!files?.length) {
+      res.status(400).json({ error: 'No files provided' });
+      return;
     }
-  ).catch((e) => {
-    (status = 500),
-      (resultBody = {
-        status: 'fail',
-        message: 'Upload error'
-      });
-  });
 
-  if (files?.length) {
+    if (!project || !userId) {
+      res.status(400).json({ error: 'Missing project or user info' });
+      return;
+    }
+
     /* Create directory for uploads */
     try {
       await fs.access(targetPath);
-    } catch (e) {
-      try {
-        await fs.mkdir(targetPath);
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
+    } catch {
+      await fs.mkdir(targetPath);
     }
 
     /* Move uploaded files to directory */
     for (const file of files) {
       const tempPath = file[1].filepath;
-      try {
-        await fs.rename(tempPath, targetPath + file[1].originalFilename);
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
+      await fs.rename(tempPath, targetPath + file[1].originalFilename);
     }
 
-    // Index files and save to database
+    /* Index files and save to database */
     let documentIds: string[] = [];
     const readerLLama = new PDFReader();
     const atlas_vector_search = new MongoDBAtlasVectorSearch({
@@ -116,19 +118,18 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       embedModel: embedModel,
       llm: llm
     });
+
     let documentsLama: Document<Metadata>[] = [];
-    const filePatchs = fss.readdirSync(targetPath);
-    filePatchs?.forEach(async (file, index) => {
-      try {
-        documentIds.push(file);
-        let parsedDocuments = await readerLLama?.loadData(targetPath + file);
-        documentsLama?.push(...parsedDocuments);
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
-      documentsLama?.forEach((document, index) => {
-        documentsLama[index].metadata = {
-          ...documentsLama[index].metadata,
+    const filePaths = fss.readdirSync(targetPath);
+
+    for (const file of filePaths) {
+      documentIds.push(file);
+      const parsedDocuments = await readerLLama?.loadData(targetPath + file);
+      documentsLama?.push(...parsedDocuments);
+
+      documentsLama?.forEach((document) => {
+        document.metadata = {
+          ...document.metadata,
           userId: userId,
           projectId: project?.type === 'project' ? project?._id : undefined,
           competitionId:
@@ -136,32 +137,24 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           file_path: file
         };
       });
-      try {
-        fss.rmSync(targetPath + file, { recursive: true, force: true });
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
-      if (filePatchs?.length === index + 1) {
-        const newProjectObject = {
-          ...project,
-          documentIds: documentIds
-        };
-        try {
-          await updateProject(newProjectObject);
-        } catch (err) {
-          res.status(500).json({ error: err });
-        }
-      }
-      try {
-        await VectorStoreIndex.fromDocuments(documentsLama, {
-          storageContext,
-          serviceContext
-        });
-        res.status(status).json(resultBody);
-      } catch (err) {
-        res.status(500).json({ error: err });
-      }
+
+      fss.rmSync(targetPath + file, { recursive: true, force: true });
+    }
+
+    await updateProject({
+      ...project,
+      documentIds: documentIds
     });
+
+    await VectorStoreIndex.fromDocuments(documentsLama, {
+      storageContext,
+      serviceContext
+    });
+
+    res.status(200).json({ status: 'ok', message: 'Files uploaded successfully' });
+  } catch (error) {
+    console.error('Upload error:', error);
+    res.status(500).json({ error: 'Failed to process upload' });
   }
 };
 

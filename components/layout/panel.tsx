@@ -267,7 +267,11 @@ const Panel = ({
       <Button
         className="rounded-2xl text-white bg-fuchsia-800 hover:bg-fuchsia-900 h-11 mt-5 flex flex-row items-center justify-center font-bold"
         color="fuchsia"
-        onClick={(activeProject?.documentIds && activeProject?.documentIds?.length > 0) ? clearProjectDatabase :openFileDialog}
+        onClick={
+          activeProject?.documentIds && activeProject?.documentIds?.length > 0
+            ? clearProjectDatabase
+            : openFileDialog
+        }
       >
         {activeProject?.documentIds && activeProject?.documentIds?.length > 0
           ? 'Wyczyść bazę projektu'
