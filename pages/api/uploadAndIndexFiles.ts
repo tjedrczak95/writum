@@ -44,7 +44,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const targetPath = '/tmp/';
   let userId = '';
-  let project: Project;
+  let project: Project | undefined;
 
   try {
     /* Get files using formidable */
@@ -66,6 +66,11 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
 
     if (!files?.length) {
       res.status(400).json({ error: 'No files provided' });
+      return;
+    }
+
+    if (!project || !userId) {
+      res.status(400).json({ error: 'Missing project or user info' });
       return;
     }
 
